@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Link Studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:46+0100\n"
+"POT-Creation-Date: 2026-12-20 14:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/config.rs:202
+#: src/config.rs:224
 msgid "Position"
 msgstr ""
 
@@ -440,7 +440,7 @@ msgid "Uninstalled"
 msgstr ""
 
 #: src/ui/dialogs.rs:319 src/ui/dialogs.rs:344 src/ui/sidebar.rs:503
-#: src/ui/update.rs:389
+#: src/ui/update.rs:470
 msgid "Close"
 msgstr ""
 
@@ -1040,7 +1040,7 @@ msgstr ""
 msgid "Waiting for the administrator password…"
 msgstr ""
 
-#: src/ui/sidebar.rs:490 src/ui/update.rs:376
+#: src/ui/sidebar.rs:490 src/ui/update.rs:457
 msgid "Details"
 msgstr ""
 
@@ -1240,144 +1240,144 @@ msgstr ""
 msgid "Could not save the photo: {}"
 msgstr ""
 
-#: src/ui/update.rs:23
+#: src/ui/update.rs:24
 msgid "Every day"
 msgstr ""
 
-#: src/ui/update.rs:23
+#: src/ui/update.rs:24
 msgid "Every week"
 msgstr ""
 
-#: src/ui/update.rs:23
+#: src/ui/update.rs:24
 msgid "Every month"
 msgstr ""
 
-#: src/ui/update.rs:256
+#: src/ui/update.rs:315
 msgid "Could not check for updates"
 msgstr ""
 
-#: src/ui/update.rs:256 src/ui/update.rs:403
+#: src/ui/update.rs:315 src/ui/update.rs:484
 msgid "Error: {}"
 msgstr ""
 
-#: src/ui/update.rs:269
+#: src/ui/update.rs:331
 msgid "Link Studio is up to date"
 msgstr ""
 
-#: src/ui/update.rs:270
+#: src/ui/update.rs:332
 msgid "You have the newest version ({})."
 msgstr ""
 
-#: src/ui/update.rs:283 src/ui/update.rs:304
+#: src/ui/update.rs:355 src/ui/update.rs:385
 msgid "Link Studio {} is available"
 msgstr ""
 
-#: src/ui/update.rs:284
+#: src/ui/update.rs:356
 msgid "Click to see what is new and update."
 msgstr ""
 
-#: src/ui/update.rs:293
+#: src/ui/update.rs:372
 msgid "OK"
 msgstr ""
 
-#: src/ui/update.rs:299
+#: src/ui/update.rs:380
 msgid "You have version {}."
 msgstr ""
 
-#: src/ui/update.rs:302
+#: src/ui/update.rs:383
 msgid ""
 "Link Studio runs from a source folder. Update it with “git pull” and run "
 "install.sh."
 msgstr ""
 
-#: src/ui/update.rs:326
+#: src/ui/update.rs:407
 msgid "Skip This Version"
 msgstr ""
 
-#: src/ui/update.rs:327 src/ui/update.rs:445
+#: src/ui/update.rs:408 src/ui/update.rs:526
 msgid "Later"
 msgstr ""
 
-#: src/ui/update.rs:329
+#: src/ui/update.rs:410
 msgid "Update Now"
 msgstr ""
 
-#: src/ui/update.rs:333
+#: src/ui/update.rs:414
 msgid "Open GitHub"
 msgstr ""
 
-#: src/ui/update.rs:355
+#: src/ui/update.rs:436
 msgid "Updating to Link Studio {}"
 msgstr ""
 
-#: src/ui/update.rs:356
+#: src/ui/update.rs:437
 msgid ""
 "Downloading and installing the new version. If it has to be built on this "
 "computer, this takes a few minutes."
 msgstr ""
 
-#: src/ui/update.rs:360
+#: src/ui/update.rs:441
 msgid "Starting…"
 msgstr ""
 
-#: src/ui/update.rs:403 src/ui/update.rs:433
+#: src/ui/update.rs:484 src/ui/update.rs:514
 msgid "The update failed"
 msgstr ""
 
-#: src/ui/update.rs:434
+#: src/ui/update.rs:515
 msgid "Link Studio was not changed. See the details below."
 msgstr ""
 
-#: src/ui/update.rs:442
+#: src/ui/update.rs:523
 msgid "Link Studio {} is installed"
 msgstr ""
 
-#: src/ui/update.rs:443
+#: src/ui/update.rs:524
 msgid "Restart Link Studio to use the new version."
 msgstr ""
 
-#: src/ui/update.rs:445
+#: src/ui/update.rs:526
 msgid "Restart Now"
 msgstr ""
 
-#: src/ui/update.rs:476
+#: src/ui/update.rs:557
 msgid "Updates"
 msgstr ""
 
-#: src/ui/update.rs:478
+#: src/ui/update.rs:559
 msgid "Check for updates automatically"
 msgstr ""
 
-#: src/ui/update.rs:479
+#: src/ui/update.rs:560
 msgid "From GitHub, as often as you choose below"
 msgstr ""
 
-#: src/ui/update.rs:491
+#: src/ui/update.rs:572
 msgid "How often"
 msgstr ""
 
-#: src/ui/update.rs:497
+#: src/ui/update.rs:578
 msgid "Check when Link Studio starts"
 msgstr ""
 
-#: src/ui/update.rs:498
+#: src/ui/update.rs:579
 msgid ""
 "Also looks for a new version each time Link Studio starts, at most once an "
 "hour"
 msgstr ""
 
-#: src/ui/update.rs:506
+#: src/ui/update.rs:587
 msgid "never"
 msgstr ""
 
-#: src/ui/update.rs:508
+#: src/ui/update.rs:589
 msgid "Check for updates now"
 msgstr ""
 
-#: src/ui/update.rs:509
+#: src/ui/update.rs:590
 msgid "Version {} · last checked: {}"
 msgstr ""
 
-#: src/ui/update.rs:511
+#: src/ui/update.rs:592
 msgid "Check"
 msgstr ""

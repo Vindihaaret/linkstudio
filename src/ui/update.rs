@@ -15,6 +15,7 @@ use gtk::{gio, glib};
 use serde_json::Value;
 
 use super::{App, CURRENT};
+use crate::config::Notified;
 use crate::debuglog::debug;
 use crate::i18n::{n_, tr, trf};
 
@@ -23,9 +24,13 @@ const REPO: &str = "Vindihaaret/linkstudio";
 const INTERVALS: [(u32, &str); 3] = [(1, n_("Every day")), (7, n_("Every week")), (30, n_("Every month"))];
 /// The network may not be up right after login.
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
-/// When the check at start-up runs, counted from start. Right after login the network may not be up
-/// yet, so a check that did not get through is tried again; a successful one makes the later ones skip.
-const START_CHECK_DELAYS: [Duration; 3] = [Duration::from_secs(20), Duration::from_secs(80), Duration::from_secs(200)];
+/// When the check at start-up runs, counted from start.
+const START_CHECK_DELAY: Duration = Duration::from_secs(20);
+/// A failed automatic check (at start-up or by interval) is tried again after these many seconds,
+/// for example when the network was not up yet at login. A manual check is not retried.
+const RETRY_AFTER: [u64; 3] = [120, 600, 1800];
+/// How long "Later" lasts when the automatic check is off (only the start-up check is on).
+const REMIND_DAYS_WITHOUT_INTERVAL: u32 = 7;
 /// A start-up check is skipped when the last check is more recent than this.
 const START_CHECK_MIN_GAP_SECS: i64 = 3600;
 const RECHECK_EVERY: Duration = Duration::from_secs(3600);
@@ -42,6 +47,40 @@ fn interval_secs(days: u32) -> i64 {
 /// Whether an automatic check is due.
 fn auto_due(enabled: bool, days: u32, last: i64, now: i64) -> bool {
     enabled && now - last >= interval_secs(days)
+}
+
+/// Whether an automatic check should tell the user about `tag` again. The user is told about a new
+/// release at once; about the same one again only once the update interval has passed (`days`, or
+/// `REMIND_DAYS_WITHOUT_INTERVAL` when the automatic check is off). A missing timestamp, or one in
+/// the future (the clock was changed), means tell.
+fn should_remind(tag: &str, notified: Option<&Notified>, now: i64, days: Option<u32>) -> bool {
+    let Some(notified) = notified else { return true };
+    if notified.tag != tag {
+        return true;
+    }
+    match notified.at {
+        Some(at) if at <= now => now - at >= interval_secs(days.unwrap_or(REMIND_DAYS_WITHOUT_INTERVAL)),
+        _ => true,
+    }
+}
+
+/// Counts retries of failed automatic checks.
+#[derive(Default)]
+struct Retries {
+    done: usize,
+}
+
+impl Retries {
+    /// After a failed automatic check: seconds until the next try, or `None` when all tries are used.
+    fn after_failure(&mut self) -> Option<u64> {
+        let delay = RETRY_AFTER.get(self.done).copied()?;
+        self.done += 1;
+        Some(delay)
+    }
+
+    fn after_success(&mut self) {
+        self.done = 0;
+    }
 }
 
 /// Whether the start-up check should run.
@@ -104,6 +143,9 @@ thread_local! {
     /// The newest release found, for the notification's "show" action.
     static LATEST: RefCell<Option<Release>> = const { RefCell::new(None) };
     static CHECKING: Cell<bool> = const { Cell::new(false) };
+    static RETRIES: RefCell<Retries> = RefCell::new(Retries::default());
+    /// Set while a retry is waiting, so a failed check by interval does not add a second one.
+    static RETRY_WAITING: Cell<bool> = const { Cell::new(false) };
 }
 
 fn parse_version(text: &str) -> Option<(u32, u32, u32)> {
@@ -206,14 +248,11 @@ pub fn start_auto_checks(application: &adw::Application) {
         .build();
     application.add_action_entries([show]);
 
-    for delay in START_CHECK_DELAYS {
-        glib::timeout_add_local_once(delay, start_tick);
-    }
+    glib::timeout_add_local_once(START_CHECK_DELAY, start_tick);
     glib::timeout_add_local_once(FIRST_CHECK_DELAY, auto_tick);
 }
 
-/// The check each time Link Studio starts, when turned on. Runs at each of `START_CHECK_DELAYS`;
-/// after a successful check the last check is recent, so the remaining runs do nothing.
+/// The check each time Link Studio starts, when turned on. If it fails, `retry_later` tries again.
 fn start_tick() {
     if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
         let config = app.config.borrow();
@@ -224,6 +263,26 @@ fn start_tick() {
             app.check_for_updates(false);
         }
     }
+}
+
+/// After a failed automatic check: try again after the next of `RETRY_AFTER`.
+fn retry_later() {
+    if RETRY_WAITING.with(Cell::get) {
+        return;
+    }
+    let Some(delay) = RETRIES.with(|r| r.borrow_mut().after_failure()) else {
+        debug!("update: no more retries until the next check");
+        return;
+    };
+    debug!("update: trying again in {delay} s");
+    RETRY_WAITING.with(|w| w.set(true));
+    glib::timeout_add_local_once(Duration::from_secs(delay), || {
+        RETRY_WAITING.with(|w| w.set(false));
+        if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
+            debug!("update: retry");
+            app.check_for_updates(false);
+        }
+    });
 }
 
 fn auto_tick() {
@@ -254,10 +313,13 @@ impl App {
                 Err(err) => {
                     if manual {
                         app.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
+                    } else {
+                        retry_later();
                     }
                     return;
                 }
             };
+            RETRIES.with(|r| r.borrow_mut().after_success());
             {
                 let mut config = app.config.borrow_mut();
                 config.last_update_check = now_unix();
@@ -277,15 +339,32 @@ impl App {
             if !manual && skipped {
                 return;
             }
+            if !manual {
+                let config = app.config.borrow();
+                let days = config.auto_update_check.then_some(config.update_check_days);
+                if !should_remind(&release.tag, config.update_notified.as_ref(), now_unix(), days) {
+                    debug!("update: already told about {} recently, not again yet", release.tag);
+                    return;
+                }
+            }
             if manual || app.window.is_visible() {
                 app.show_update_dialog(release);
             } else if let Some(application) = app.window.application() {
+                app.remember_notified(&release.tag);
+                debug!("update: notification for {}", release.tag);
                 let notification = gio::Notification::new(&trf("Link Studio {} is available", &[&release.version]));
                 notification.set_body(Some(tr("Click to see what is new and update.")));
                 notification.set_default_action("app.show-update");
                 application.send_notification(Some("update"), &notification);
             }
         });
+    }
+
+    /// Notes that the user was told about `tag` now, so "Later" lasts until the next interval.
+    fn remember_notified(&self, tag: &str) {
+        let mut config = self.config.borrow_mut();
+        config.update_notified = Some(Notified { tag: tag.to_owned(), at: Some(now_unix()) });
+        config.save();
     }
 
     fn update_message(&self, heading: &str, body: &str) {
@@ -295,6 +374,8 @@ impl App {
     }
 
     pub(super) fn show_update_dialog(self: &Rc<Self>, release: Release) {
+        self.remember_notified(&release.tag);
+        debug!("update: dialog for {}", release.tag);
         let installed = is_installed();
         let mut body = trf("You have version {}.", &[&env!("CARGO_PKG_VERSION")]);
         if !installed {
@@ -578,6 +659,35 @@ mod tests {
         assert!(start_due(true, now - 2 * 3600, now));
         assert!(!start_due(true, now - 600, now));
         assert!(!start_due(false, 0, now));
+    }
+
+    #[test]
+    fn reminders() {
+        let day = 24 * 3600;
+        let now = 1_000 * day;
+        let told = |tag: &str, at: Option<i64>| Notified { tag: tag.into(), at };
+        // A new release, or never told: tell.
+        assert!(should_remind("v1.1.0", Some(&told("v1.0.0", Some(now))), now, Some(30)));
+        assert!(should_remind("v1.0.0", None, now, Some(1)));
+        // The same release within the interval: not again; after it: again.
+        assert!(!should_remind("v1.0.0", Some(&told("v1.0.0", Some(now - 6 * day))), now, Some(7)));
+        assert!(should_remind("v1.0.0", Some(&told("v1.0.0", Some(now - 7 * day))), now, Some(7)));
+        assert!(!should_remind("v1.0.0", Some(&told("v1.0.0", Some(now - 3600))), now, Some(1)));
+        // Automatic check off: seven days.
+        assert!(!should_remind("v1.0.0", Some(&told("v1.0.0", Some(now - 6 * day))), now, None));
+        assert!(should_remind("v1.0.0", Some(&told("v1.0.0", Some(now - 7 * day))), now, None));
+        // No timestamp, or one in the future: tell.
+        assert!(should_remind("v1.0.0", Some(&told("v1.0.0", None)), now, Some(30)));
+        assert!(should_remind("v1.0.0", Some(&told("v1.0.0", Some(now + day))), now, Some(30)));
+    }
+
+    #[test]
+    fn retries_after_failures() {
+        let mut retries = Retries::default();
+        let delays: Vec<Option<u64>> = (0..5).map(|_| retries.after_failure()).collect();
+        assert_eq!(delays, [Some(120), Some(600), Some(1800), None, None]);
+        retries.after_success();
+        assert_eq!(retries.after_failure(), Some(120));
     }
 
     #[test]

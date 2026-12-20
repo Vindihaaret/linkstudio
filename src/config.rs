@@ -30,6 +30,23 @@ pub struct Profile {
     pub exposure_compensation: Option<i16>,
 }
 
+/// A release the user was told about (dialog or notification), and when (Unix time).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Notified {
+    pub tag: String,
+    #[serde(default)]
+    pub at: Option<i64>,
+}
+
+fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).ok())
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -72,6 +89,10 @@ pub struct Config {
     pub last_update_check: i64,
     /// A release tag the user chose to skip.
     pub skipped_version: Option<String>,
+    /// The release the user was last told about, and when, so "Later" works as a delay.
+    /// An unreadable value counts as none instead of making the whole file unreadable.
+    #[serde(deserialize_with = "lenient")]
+    pub update_notified: Option<Notified>,
     /// Write what the app does to a log file (see `debuglog`).
     pub debug_log: bool,
 }
@@ -111,6 +132,7 @@ impl Default for Config {
             update_check_on_start: false,
             last_update_check: 0,
             skipped_version: None,
+            update_notified: None,
             debug_log: false,
         }
     }
@@ -228,6 +250,20 @@ mod tests {
         // Nothing that gives access or changes behaviour is on by default.
         assert!(!config.claude_control && !config.claude_camera_view);
         assert!(!config.privacy_on_lock && !config.close_to_tray && !config.virtual_camera);
+    }
+
+    #[test]
+    fn notified_is_read_leniently() {
+        let config: Config = serde_json::from_str(r#"{"update_notified":{"tag":"v1.0.0","at":5}}"#).unwrap();
+        assert_eq!(config.update_notified, Some(Notified { tag: "v1.0.0".into(), at: Some(5) }));
+        let config: Config = serde_json::from_str(r#"{"update_notified":{"tag":"v1.0.0"}}"#).unwrap();
+        assert_eq!(config.update_notified.unwrap().at, None);
+        // A damaged value does not cost the saved positions.
+        let config: Config =
+            serde_json::from_str(r#"{"update_notified":"rubbish","positions":[{"name":"Desk","pan":0,"tilt":0,"zoom":100}]}"#)
+                .unwrap();
+        assert!(config.update_notified.is_none());
+        assert_eq!(config.positions.len(), 1);
     }
 
     #[test]

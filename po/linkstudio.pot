@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Link Studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:05+0100\n"
+"POT-Creation-Date: 2026-12-20 13:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -440,7 +440,7 @@ msgid "Uninstalled"
 msgstr ""
 
 #: src/ui/dialogs.rs:319 src/ui/dialogs.rs:344 src/ui/sidebar.rs:503
-#: src/ui/update.rs:385
+#: src/ui/update.rs:389
 msgid "Close"
 msgstr ""
 
@@ -1040,7 +1040,7 @@ msgstr ""
 msgid "Waiting for the administrator password…"
 msgstr ""
 
-#: src/ui/sidebar.rs:490 src/ui/update.rs:372
+#: src/ui/sidebar.rs:490 src/ui/update.rs:376
 msgid "Details"
 msgstr ""
 
@@ -1252,132 +1252,132 @@ msgstr ""
 msgid "Every month"
 msgstr ""
 
-#: src/ui/update.rs:252
+#: src/ui/update.rs:256
 msgid "Could not check for updates"
 msgstr ""
 
-#: src/ui/update.rs:252 src/ui/update.rs:399
+#: src/ui/update.rs:256 src/ui/update.rs:403
 msgid "Error: {}"
 msgstr ""
 
-#: src/ui/update.rs:265
+#: src/ui/update.rs:269
 msgid "Link Studio is up to date"
 msgstr ""
 
-#: src/ui/update.rs:266
+#: src/ui/update.rs:270
 msgid "You have the newest version ({})."
 msgstr ""
 
-#: src/ui/update.rs:279 src/ui/update.rs:300
+#: src/ui/update.rs:283 src/ui/update.rs:304
 msgid "Link Studio {} is available"
 msgstr ""
 
-#: src/ui/update.rs:280
+#: src/ui/update.rs:284
 msgid "Click to see what is new and update."
 msgstr ""
 
-#: src/ui/update.rs:289
+#: src/ui/update.rs:293
 msgid "OK"
 msgstr ""
 
-#: src/ui/update.rs:295
+#: src/ui/update.rs:299
 msgid "You have version {}."
 msgstr ""
 
-#: src/ui/update.rs:298
+#: src/ui/update.rs:302
 msgid ""
 "Link Studio runs from a source folder. Update it with “git pull” and run "
 "install.sh."
 msgstr ""
 
-#: src/ui/update.rs:322
+#: src/ui/update.rs:326
 msgid "Skip This Version"
 msgstr ""
 
-#: src/ui/update.rs:323 src/ui/update.rs:441
+#: src/ui/update.rs:327 src/ui/update.rs:445
 msgid "Later"
 msgstr ""
 
-#: src/ui/update.rs:325
+#: src/ui/update.rs:329
 msgid "Update Now"
 msgstr ""
 
-#: src/ui/update.rs:329
+#: src/ui/update.rs:333
 msgid "Open GitHub"
 msgstr ""
 
-#: src/ui/update.rs:351
+#: src/ui/update.rs:355
 msgid "Updating to Link Studio {}"
 msgstr ""
 
-#: src/ui/update.rs:352
+#: src/ui/update.rs:356
 msgid ""
 "Downloading and installing the new version. If it has to be built on this "
 "computer, this takes a few minutes."
 msgstr ""
 
-#: src/ui/update.rs:356
+#: src/ui/update.rs:360
 msgid "Starting…"
 msgstr ""
 
-#: src/ui/update.rs:399 src/ui/update.rs:429
+#: src/ui/update.rs:403 src/ui/update.rs:433
 msgid "The update failed"
 msgstr ""
 
-#: src/ui/update.rs:430
+#: src/ui/update.rs:434
 msgid "Link Studio was not changed. See the details below."
 msgstr ""
 
-#: src/ui/update.rs:438
+#: src/ui/update.rs:442
 msgid "Link Studio {} is installed"
 msgstr ""
 
-#: src/ui/update.rs:439
+#: src/ui/update.rs:443
 msgid "Restart Link Studio to use the new version."
 msgstr ""
 
-#: src/ui/update.rs:441
+#: src/ui/update.rs:445
 msgid "Restart Now"
 msgstr ""
 
-#: src/ui/update.rs:472
+#: src/ui/update.rs:476
 msgid "Updates"
 msgstr ""
 
-#: src/ui/update.rs:474
+#: src/ui/update.rs:478
 msgid "Check for updates automatically"
 msgstr ""
 
-#: src/ui/update.rs:475
+#: src/ui/update.rs:479
 msgid "From GitHub, as often as you choose below"
 msgstr ""
 
-#: src/ui/update.rs:487
+#: src/ui/update.rs:491
 msgid "How often"
 msgstr ""
 
-#: src/ui/update.rs:493
+#: src/ui/update.rs:497
 msgid "Check when Link Studio starts"
 msgstr ""
 
-#: src/ui/update.rs:494
+#: src/ui/update.rs:498
 msgid ""
 "Also looks for a new version each time Link Studio starts, at most once an "
 "hour"
 msgstr ""
 
-#: src/ui/update.rs:502
+#: src/ui/update.rs:506
 msgid "never"
 msgstr ""
 
-#: src/ui/update.rs:504
+#: src/ui/update.rs:508
 msgid "Check for updates now"
 msgstr ""
 
-#: src/ui/update.rs:505
+#: src/ui/update.rs:509
 msgid "Version {} · last checked: {}"
 msgstr ""
 
-#: src/ui/update.rs:507
+#: src/ui/update.rs:511
 msgid "Check"
 msgstr ""

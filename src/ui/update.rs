@@ -23,8 +23,9 @@ const REPO: &str = "Vindihaaret/linkstudio";
 const INTERVALS: [(u32, &str); 3] = [(1, n_("Every day")), (7, n_("Every week")), (30, n_("Every month"))];
 /// The network may not be up right after login.
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
-/// The check at start-up waits a little less, but long enough for the network after login.
-const START_CHECK_DELAY: Duration = Duration::from_secs(20);
+/// When the check at start-up runs, counted from start. Right after login the network may not be up
+/// yet, so a check that did not get through is tried again; a successful one makes the later ones skip.
+const START_CHECK_DELAYS: [Duration; 3] = [Duration::from_secs(20), Duration::from_secs(80), Duration::from_secs(200)];
 /// A start-up check is skipped when the last check is more recent than this.
 const START_CHECK_MIN_GAP_SECS: i64 = 3600;
 const RECHECK_EVERY: Duration = Duration::from_secs(3600);
@@ -205,11 +206,14 @@ pub fn start_auto_checks(application: &adw::Application) {
         .build();
     application.add_action_entries([show]);
 
-    glib::timeout_add_local_once(START_CHECK_DELAY, start_tick);
+    for delay in START_CHECK_DELAYS {
+        glib::timeout_add_local_once(delay, start_tick);
+    }
     glib::timeout_add_local_once(FIRST_CHECK_DELAY, auto_tick);
 }
 
-/// The check each time Link Studio starts, when turned on.
+/// The check each time Link Studio starts, when turned on. Runs at each of `START_CHECK_DELAYS`;
+/// after a successful check the last check is recent, so the remaining runs do nothing.
 fn start_tick() {
     if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
         let config = app.config.borrow();

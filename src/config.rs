@@ -62,8 +62,12 @@ pub struct Config {
     pub privacy_on_lock: bool,
     /// Closing the window keeps Link Studio in the status icon instead of quitting.
     pub close_to_tray: bool,
-    /// Look for a new release on GitHub once a month.
+    /// Look for a new release on GitHub every `update_check_days` days.
     pub auto_update_check: bool,
+    /// Days between automatic update checks (1, 7 or 30 in Preferences).
+    pub update_check_days: u32,
+    /// Also look for a new release each time Link Studio starts.
+    pub update_check_on_start: bool,
     /// Unix time of the last successful update check.
     pub last_update_check: i64,
     /// A release tag the user chose to skip.
@@ -103,6 +107,8 @@ impl Default for Config {
             privacy_on_lock: false,
             close_to_tray: false,
             auto_update_check: true,
+            update_check_days: 30,
+            update_check_on_start: false,
             last_update_check: 0,
             skipped_version: None,
             debug_log: false,
@@ -217,6 +223,8 @@ mod tests {
         assert_eq!(config.positions[0].name, "Desk");
         assert!(config.preview_autostart);
         assert!(config.auto_update_check);
+        assert_eq!(config.update_check_days, 30);
+        assert!(!config.update_check_on_start);
         // Nothing that gives access or changes behaviour is on by default.
         assert!(!config.claude_control && !config.claude_camera_view);
         assert!(!config.privacy_on_lock && !config.close_to_tray && !config.virtual_camera);

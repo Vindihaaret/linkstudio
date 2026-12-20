@@ -16,13 +16,37 @@ use serde_json::Value;
 
 use super::{App, CURRENT};
 use crate::debuglog::debug;
-use crate::i18n::{tr, trf};
+use crate::i18n::{n_, tr, trf};
 
 const REPO: &str = "Vindihaaret/linkstudio";
-const CHECK_INTERVAL_SECS: i64 = 30 * 24 * 3600;
+/// The intervals offered in Preferences, in days, in combo row order.
+const INTERVALS: [(u32, &str); 3] = [(1, n_("Every day")), (7, n_("Every week")), (30, n_("Every month"))];
 /// The network may not be up right after login.
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
-const RECHECK_EVERY: Duration = Duration::from_secs(6 * 3600);
+/// The check at start-up waits a little less, but long enough for the network after login.
+const START_CHECK_DELAY: Duration = Duration::from_secs(20);
+/// A start-up check is skipped when the last check is more recent than this.
+const START_CHECK_MIN_GAP_SECS: i64 = 3600;
+const RECHECK_EVERY: Duration = Duration::from_secs(3600);
+
+fn now_unix() -> i64 {
+    glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0)
+}
+
+/// Seconds between automatic checks for a number of days (kept between a day and a year).
+fn interval_secs(days: u32) -> i64 {
+    i64::from(days.clamp(1, 365)) * 24 * 3600
+}
+
+/// Whether an automatic check is due.
+fn auto_due(enabled: bool, days: u32, last: i64, now: i64) -> bool {
+    enabled && now - last >= interval_secs(days)
+}
+
+/// Whether the start-up check should run.
+fn start_due(enabled: bool, last: i64, now: i64) -> bool {
+    enabled && now - last >= START_CHECK_MIN_GAP_SECS
+}
 
 /// Downloads a release and installs it with its install.sh. On x86_64 that is
 /// the ready-made program the release workflow attaches, checked against its
@@ -181,14 +205,27 @@ pub fn start_auto_checks(application: &adw::Application) {
         .build();
     application.add_action_entries([show]);
 
+    glib::timeout_add_local_once(START_CHECK_DELAY, start_tick);
     glib::timeout_add_local_once(FIRST_CHECK_DELAY, auto_tick);
+}
+
+/// The check each time Link Studio starts, when turned on.
+fn start_tick() {
+    if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
+        let config = app.config.borrow();
+        let due = start_due(config.update_check_on_start, config.last_update_check, now_unix());
+        drop(config);
+        if due {
+            debug!("update: check at start-up");
+            app.check_for_updates(false);
+        }
+    }
 }
 
 fn auto_tick() {
     if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
         let config = app.config.borrow();
-        let due = config.auto_update_check
-            && glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0) - config.last_update_check >= CHECK_INTERVAL_SECS;
+        let due = auto_due(config.auto_update_check, config.update_check_days, config.last_update_check, now_unix());
         drop(config);
         if due {
             app.check_for_updates(false);
@@ -202,7 +239,7 @@ impl App {
         if CHECKING.with(|c| c.replace(true)) {
             return;
         }
-        debug!("update: checking GitHub ({})", if manual { "asked for" } else { "monthly" });
+        debug!("update: checking GitHub ({})", if manual { "asked for" } else { "automatic" });
         let weak = Rc::downgrade(self);
         fetch_latest(move |result| {
             CHECKING.with(|c| c.set(false));
@@ -219,7 +256,7 @@ impl App {
             };
             {
                 let mut config = app.config.borrow_mut();
-                config.last_update_check = glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0);
+                config.last_update_check = now_unix();
                 config.save();
             }
             if !is_newer(&release.tag) {
@@ -435,8 +472,27 @@ impl App {
         let group = adw::PreferencesGroup::builder().title(tr("Updates")).build();
         let auto = adw::SwitchRow::builder()
             .title(tr("Check for updates automatically"))
-            .subtitle(tr("Once a month, from GitHub"))
+            .subtitle(tr("From GitHub, as often as you choose below"))
             .active(self.config.borrow().auto_update_check)
+            .build();
+        let days = self.config.borrow().update_check_days;
+        let labels: Vec<&str> = INTERVALS.iter().map(|(_, label)| tr(label)).collect();
+        // A value set by hand in the file is shown as the nearest choice.
+        let selected = INTERVALS
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, (d, _))| d.abs_diff(days))
+            .map_or(2, |(i, _)| i);
+        let often = adw::ComboRow::builder()
+            .title(tr("How often"))
+            .model(&gtk::StringList::new(&labels))
+            .selected(selected as u32)
+            .sensitive(self.config.borrow().auto_update_check)
+            .build();
+        let on_start = adw::SwitchRow::builder()
+            .title(tr("Check when Link Studio starts"))
+            .subtitle(tr("Also looks for a new version each time Link Studio starts, at most once an hour"))
+            .active(self.config.borrow().update_check_on_start)
             .build();
         let last = self.config.borrow().last_update_check;
         let when = (last > 0)
@@ -451,12 +507,30 @@ impl App {
         let check = gtk::Button::builder().label(tr("Check")).valign(gtk::Align::Center).build();
         now.add_suffix(&check);
         group.add(&auto);
+        group.add(&often);
+        group.add(&on_start);
         group.add(&now);
 
         let weak = Rc::downgrade(self);
+        let often_row = often.clone();
         auto.connect_active_notify(move |row| {
             let Some(app) = weak.upgrade() else { return };
+            often_row.set_sensitive(row.is_active());
             app.config.borrow_mut().auto_update_check = row.is_active();
+            app.config.borrow().save();
+        });
+        let weak = Rc::downgrade(self);
+        often.connect_selected_notify(move |row| {
+            let Some(app) = weak.upgrade() else { return };
+            let Some((days, _)) = INTERVALS.get(row.selected() as usize) else { return };
+            debug!("update: check every {days} days");
+            app.config.borrow_mut().update_check_days = *days;
+            app.config.borrow().save();
+        });
+        let weak = Rc::downgrade(self);
+        on_start.connect_active_notify(move |row| {
+            let Some(app) = weak.upgrade() else { return };
+            app.config.borrow_mut().update_check_on_start = row.is_active();
             app.config.borrow().save();
         });
         let weak = Rc::downgrade(self);
@@ -483,6 +557,23 @@ mod tests {
         assert!(is_newer("v99.0.0"));
         assert!(!is_newer(&format!("v{}", env!("CARGO_PKG_VERSION"))));
         assert!(!is_newer("v0.0.1"));
+    }
+
+    #[test]
+    fn when_checks_are_due() {
+        let day = 24 * 3600;
+        let now = 1_000 * day;
+        assert!(auto_due(true, 1, now - day, now));
+        assert!(!auto_due(true, 7, now - 6 * day, now));
+        assert!(auto_due(true, 7, now - 7 * day, now));
+        assert!(!auto_due(false, 1, 0, now));
+        assert!(auto_due(true, 30, 0, now));
+        // Hand-edited values stay between a day and a year.
+        assert_eq!(interval_secs(0), day);
+        assert_eq!(interval_secs(10_000), 365 * day);
+        assert!(start_due(true, now - 2 * 3600, now));
+        assert!(!start_due(true, now - 600, now));
+        assert!(!start_due(false, 0, now));
     }
 
     #[test]

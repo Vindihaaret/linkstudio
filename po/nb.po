@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Link Studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 19:01+0100\n"
+"POT-Creation-Date: 2026-12-20 13:05+0100\n"
 "PO-Revision-Date: 2026-10-25 15:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/config.rs:196
+#: src/config.rs:202
 msgid "Position"
 msgstr "Posisjon"
 
@@ -464,7 +464,7 @@ msgid "Uninstalled"
 msgstr "Avinstallert"
 
 #: src/ui/dialogs.rs:319 src/ui/dialogs.rs:344 src/ui/sidebar.rs:503
-#: src/ui/update.rs:348
+#: src/ui/update.rs:385
 msgid "Close"
 msgstr "Lukk"
 
@@ -1085,7 +1085,7 @@ msgstr ""
 msgid "Waiting for the administrator password…"
 msgstr "Venter på administratorpassordet …"
 
-#: src/ui/sidebar.rs:490 src/ui/update.rs:335
+#: src/ui/sidebar.rs:490 src/ui/update.rs:372
 msgid "Details"
 msgstr "Detaljer"
 
@@ -1297,39 +1297,51 @@ msgstr "Åpne"
 msgid "Could not save the photo: {}"
 msgstr "Kunne ikke lagre bildet: {}"
 
-#: src/ui/update.rs:215
+#: src/ui/update.rs:23
+msgid "Every day"
+msgstr "Hver dag"
+
+#: src/ui/update.rs:23
+msgid "Every week"
+msgstr "Hver uke"
+
+#: src/ui/update.rs:23
+msgid "Every month"
+msgstr "Hver måned"
+
+#: src/ui/update.rs:252
 msgid "Could not check for updates"
 msgstr "Kunne ikke se etter oppdateringer"
 
-#: src/ui/update.rs:215 src/ui/update.rs:362
+#: src/ui/update.rs:252 src/ui/update.rs:399
 msgid "Error: {}"
 msgstr "Feil: {}"
 
-#: src/ui/update.rs:228
+#: src/ui/update.rs:265
 msgid "Link Studio is up to date"
 msgstr "Link Studio er oppdatert"
 
-#: src/ui/update.rs:229
+#: src/ui/update.rs:266
 msgid "You have the newest version ({})."
 msgstr "Du har den nyeste versjonen ({})."
 
-#: src/ui/update.rs:242 src/ui/update.rs:263
+#: src/ui/update.rs:279 src/ui/update.rs:300
 msgid "Link Studio {} is available"
 msgstr "Link Studio {} er tilgjengelig"
 
-#: src/ui/update.rs:243
+#: src/ui/update.rs:280
 msgid "Click to see what is new and update."
 msgstr "Klikk for å se hva som er nytt og oppdatere."
 
-#: src/ui/update.rs:252
+#: src/ui/update.rs:289
 msgid "OK"
 msgstr "OK"
 
-#: src/ui/update.rs:258
+#: src/ui/update.rs:295
 msgid "You have version {}."
 msgstr "Du har versjon {}."
 
-#: src/ui/update.rs:261
+#: src/ui/update.rs:298
 msgid ""
 "Link Studio runs from a source folder. Update it with “git pull” and run "
 "install.sh."
@@ -1337,27 +1349,27 @@ msgstr ""
 "Link Studio kjører fra en kildekodemappe. Oppdater med «git pull» og kjør "
 "install.sh."
 
-#: src/ui/update.rs:285
+#: src/ui/update.rs:322
 msgid "Skip This Version"
 msgstr "Hopp over denne versjonen"
 
-#: src/ui/update.rs:286 src/ui/update.rs:404
+#: src/ui/update.rs:323 src/ui/update.rs:441
 msgid "Later"
 msgstr "Senere"
 
-#: src/ui/update.rs:288
+#: src/ui/update.rs:325
 msgid "Update Now"
 msgstr "Oppdater nå"
 
-#: src/ui/update.rs:292
+#: src/ui/update.rs:329
 msgid "Open GitHub"
 msgstr "Åpne GitHub"
 
-#: src/ui/update.rs:314
+#: src/ui/update.rs:351
 msgid "Updating to Link Studio {}"
 msgstr "Oppdaterer til Link Studio {}"
 
-#: src/ui/update.rs:315
+#: src/ui/update.rs:352
 msgid ""
 "Downloading and installing the new version. If it has to be built on this "
 "computer, this takes a few minutes."
@@ -1365,57 +1377,76 @@ msgstr ""
 "Laster ned og installerer den nye versjonen. Hvis den må bygges på denne "
 "maskinen, tar det noen minutter."
 
-#: src/ui/update.rs:319
+#: src/ui/update.rs:356
 msgid "Starting…"
 msgstr "Starter …"
 
-#: src/ui/update.rs:362 src/ui/update.rs:392
+#: src/ui/update.rs:399 src/ui/update.rs:429
 msgid "The update failed"
 msgstr "Oppdateringen feilet"
 
-#: src/ui/update.rs:393
+#: src/ui/update.rs:430
 msgid "Link Studio was not changed. See the details below."
 msgstr "Link Studio ble ikke endret. Se detaljene under."
 
-#: src/ui/update.rs:401
+#: src/ui/update.rs:438
 msgid "Link Studio {} is installed"
 msgstr "Link Studio {} er installert"
 
-#: src/ui/update.rs:402
+#: src/ui/update.rs:439
 msgid "Restart Link Studio to use the new version."
 msgstr "Start Link Studio på nytt for å bruke den nye versjonen."
 
-#: src/ui/update.rs:404
+#: src/ui/update.rs:441
 msgid "Restart Now"
 msgstr "Start på nytt nå"
 
-#: src/ui/update.rs:435
+#: src/ui/update.rs:472
 msgid "Updates"
 msgstr "Oppdateringer"
 
-#: src/ui/update.rs:437
+#: src/ui/update.rs:474
 msgid "Check for updates automatically"
 msgstr "Se etter oppdateringer automatisk"
 
-#: src/ui/update.rs:438
-msgid "Once a month, from GitHub"
-msgstr "Én gang i måneden, fra GitHub"
+#: src/ui/update.rs:475
+msgid "From GitHub, as often as you choose below"
+msgstr "Fra GitHub, så ofte du velger under"
 
-#: src/ui/update.rs:446
+#: src/ui/update.rs:487
+msgid "How often"
+msgstr "Hvor ofte"
+
+#: src/ui/update.rs:493
+msgid "Check when Link Studio starts"
+msgstr "Se etter når Link Studio starter"
+
+#: src/ui/update.rs:494
+msgid ""
+"Also looks for a new version each time Link Studio starts, at most once an "
+"hour"
+msgstr ""
+"Ser også etter en ny versjon hver gang Link Studio starter, høyst én gang i "
+"timen"
+
+#: src/ui/update.rs:502
 msgid "never"
 msgstr "aldri"
 
-#: src/ui/update.rs:448
+#: src/ui/update.rs:504
 msgid "Check for updates now"
 msgstr "Se etter oppdateringer nå"
 
-#: src/ui/update.rs:449
+#: src/ui/update.rs:505
 msgid "Version {} · last checked: {}"
 msgstr "Versjon {} · sist sjekket: {}"
 
-#: src/ui/update.rs:451
+#: src/ui/update.rs:507
 msgid "Check"
 msgstr "Sjekk"
+
+#~ msgid "Once a month, from GitHub"
+#~ msgstr "Én gang i måneden, fra GitHub"
 
 #~ msgid "Pan {}° · Tilt {}° · Zoom {}×"
 #~ msgstr "Panorering {}° · Vipping {}° · Zoom {}×"

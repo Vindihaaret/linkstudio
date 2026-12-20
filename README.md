@@ -101,8 +101,10 @@ Studio and installs it the same way. Afterwards it offers to delete the build fi
 
 ### Update
 
-Link Studio looks for a new release on GitHub once a month (turn it off under **Preferences → General →
-Updates**), and you can check yourself with **Menu → Check for Updates …**. When there is a new version
+Link Studio looks for a new release on GitHub once a month. Under **Preferences → General → Updates** you
+can choose every day, every week or every month, turn the automatic check off, and turn on **Check when Link
+Studio starts** (off by default; at most once an hour). You can also check yourself with **Menu → Check for
+Updates …**. When there is a new version
 you see what is new and can choose **Update Now**: Link Studio downloads the ready-made program (about
 2 MB), checks its checksum and version, and installs it into `~/.local` – no password needed, done in
 seconds. On other processors, or for a release without a ready-made program, it downloads the source

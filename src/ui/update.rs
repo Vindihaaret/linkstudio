@@ -15,7 +15,7 @@ use gtk::{gio, glib};
 use serde_json::Value;
 
 use super::{App, CURRENT};
-use crate::config::Notified;
+use crate::config::{Config, Notified};
 use crate::debuglog::debug;
 use crate::i18n::{n_, tr, trf};
 
@@ -64,6 +64,29 @@ fn should_remind(tag: &str, notified: Option<&Notified>, now: i64, days: Option<
     }
 }
 
+/// Whether a release that was put off with "Later" is due to be mentioned again, whatever the time of
+/// the last check: a check at start-up in between must not push the reminder back.
+fn reminder_due(enabled: bool, days: u32, notified: Option<&Notified>, skipped: Option<&str>, now: i64) -> bool {
+    enabled
+        && notified.is_some_and(|n| {
+            is_newer(&n.tag) && skipped != Some(n.tag.as_str()) && should_remind(&n.tag, Some(n), now, Some(days))
+        })
+}
+
+/// Whether the check by interval should run now: the interval has passed, or a reminder is due.
+fn interval_check_due(config: &Config, now: i64) -> bool {
+    let (enabled, days) = (config.auto_update_check, config.update_check_days);
+    auto_due(enabled, days, config.last_update_check, now)
+        || reminder_due(enabled, days, config.update_notified.as_ref(), config.skipped_version.as_deref(), now)
+}
+
+/// Whether a waiting retry is still wanted: the user may have turned the checks off meanwhile, or
+/// another check may have succeeded. `start_pending`: the check at start-up has not succeeded yet.
+fn retry_wanted(config: &Config, start_pending: bool, now: i64) -> bool {
+    interval_check_due(config, now)
+        || (start_pending && start_due(config.update_check_on_start, config.last_update_check, now))
+}
+
 /// Counts retries of failed automatic checks.
 #[derive(Default)]
 struct Retries {
@@ -78,7 +101,8 @@ impl Retries {
         Some(delay)
     }
 
-    fn after_success(&mut self) {
+    /// After a successful check, and when a new scheduled check starts.
+    fn reset(&mut self) {
         self.done = 0;
     }
 }
@@ -143,6 +167,12 @@ thread_local! {
     /// The newest release found, for the notification's "show" action.
     static LATEST: RefCell<Option<Release>> = const { RefCell::new(None) };
     static CHECKING: Cell<bool> = const { Cell::new(false) };
+    /// Who waits for the running check. Both can be set: the user may ask while an automatic check
+    /// runs, and a retry may come due while a manual one does.
+    static MANUAL_WAITS: Cell<bool> = const { Cell::new(false) };
+    static AUTO_WAITS: Cell<bool> = const { Cell::new(false) };
+    /// The check at start-up was due and no check has succeeded since.
+    static START_PENDING: Cell<bool> = const { Cell::new(false) };
     static RETRIES: RefCell<Retries> = RefCell::new(Retries::default());
     /// Set while a retry is waiting, so a failed check by interval does not add a second one.
     static RETRY_WAITING: Cell<bool> = const { Cell::new(false) };
@@ -240,7 +270,7 @@ pub fn start_auto_checks(application: &adw::Application) {
     let show = gio::ActionEntry::builder("show-update")
         .activate(|_: &adw::Application, _, _| {
             let release = LATEST.with(|latest| latest.borrow().clone());
-            if let (Some(app), Some(release)) = (CURRENT.with(|c| c.borrow().upgrade()), release) {
+            if let (Some(app), Some(release)) = (current_app(), release) {
                 app.present();
                 app.show_update_dialog(release);
             }
@@ -252,17 +282,31 @@ pub fn start_auto_checks(application: &adw::Application) {
     glib::timeout_add_local_once(FIRST_CHECK_DELAY, auto_tick);
 }
 
+/// The app as it is now; changing the language replaces it.
+fn current_app() -> Option<Rc<App>> {
+    CURRENT.with(|c| c.borrow().upgrade())
+}
+
 /// The check each time Link Studio starts, when turned on. If it fails, `retry_later` tries again.
 fn start_tick() {
-    if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
-        let config = app.config.borrow();
-        let due = start_due(config.update_check_on_start, config.last_update_check, now_unix());
-        drop(config);
-        if due {
-            debug!("update: check at start-up");
-            app.check_for_updates(false);
-        }
+    let Some(app) = current_app() else { return };
+    let config = app.config.borrow();
+    let due = start_due(config.update_check_on_start, config.last_update_check, now_unix());
+    drop(config);
+    if due {
+        debug!("update: check at start-up");
+        START_PENDING.with(|p| p.set(true));
+        scheduled_check();
     }
+}
+
+/// A new automatic check, with its own retries. While a retry is waiting, that one does the job.
+fn scheduled_check() {
+    if RETRY_WAITING.with(Cell::get) {
+        return;
+    }
+    RETRIES.with(|r| r.borrow_mut().reset());
+    check_for_updates(false);
 }
 
 /// After a failed automatic check: try again after the next of `RETRY_AFTER`.
@@ -278,92 +322,115 @@ fn retry_later() {
     RETRY_WAITING.with(|w| w.set(true));
     glib::timeout_add_local_once(Duration::from_secs(delay), || {
         RETRY_WAITING.with(|w| w.set(false));
-        if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
+        let Some(app) = current_app() else { return };
+        let wanted = retry_wanted(&app.config.borrow(), START_PENDING.with(Cell::get), now_unix());
+        if wanted {
             debug!("update: retry");
-            app.check_for_updates(false);
+            check_for_updates(false);
+        } else {
+            debug!("update: retry no longer needed");
         }
     });
 }
 
 fn auto_tick() {
-    if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
-        let config = app.config.borrow();
-        let due = auto_due(config.auto_update_check, config.update_check_days, config.last_update_check, now_unix());
-        drop(config);
+    if let Some(app) = current_app() {
+        let due = interval_check_due(&app.config.borrow(), now_unix());
         if due {
-            app.check_for_updates(false);
+            scheduled_check();
         }
     }
     glib::timeout_add_local_once(RECHECK_EVERY, auto_tick);
 }
 
+/// Asks GitHub for the newest release. A manual check always gets an answer on screen, also when
+/// another check was already running.
+pub(super) fn check_for_updates(manual: bool) {
+    if manual { &MANUAL_WAITS } else { &AUTO_WAITS }.with(|w| w.set(true));
+    if CHECKING.with(|c| c.replace(true)) {
+        debug!("update: a check is already running");
+        return;
+    }
+    debug!("update: checking GitHub ({})", if manual { "asked for" } else { "automatic" });
+    fetch_latest(|result| {
+        CHECKING.with(|c| c.set(false));
+        let manual = MANUAL_WAITS.with(Cell::take);
+        let automatic = AUTO_WAITS.with(Cell::take);
+        debug!("update: {}", match &result { Ok(release) => format!("newest is {}", release.tag), Err(err) => format!("check failed: {err}") });
+        if result.is_ok() {
+            RETRIES.with(|r| r.borrow_mut().reset());
+            START_PENDING.with(|p| p.set(false));
+        } else if automatic {
+            retry_later();
+        }
+        if let Some(app) = current_app() {
+            app.update_checked(result, manual);
+        }
+    });
+}
+
 impl App {
-    pub(super) fn check_for_updates(self: &Rc<Self>, manual: bool) {
-        if CHECKING.with(|c| c.replace(true)) {
+    /// Handles the answer from GitHub.
+    fn update_checked(self: &Rc<Self>, result: Result<Release, String>, manual: bool) {
+        let release = match result {
+            Ok(release) => release,
+            Err(err) => {
+                if manual {
+                    self.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
+                }
+                return;
+            }
+        };
+        let now = now_unix();
+        {
+            let mut config = self.config.borrow_mut();
+            config.last_update_check = now;
+            // Another release is the newest now, so there is nothing left to remind about.
+            if config.update_notified.as_ref().is_some_and(|n| n.tag != release.tag) {
+                config.update_notified = None;
+            }
+            config.save();
+        }
+        if !is_newer(&release.tag) {
+            if manual {
+                self.update_message(
+                    tr("Link Studio is up to date"),
+                    &trf("You have the newest version ({}).", &[&env!("CARGO_PKG_VERSION")]),
+                );
+            }
             return;
         }
-        debug!("update: checking GitHub ({})", if manual { "asked for" } else { "automatic" });
-        let weak = Rc::downgrade(self);
-        fetch_latest(move |result| {
-            CHECKING.with(|c| c.set(false));
-            debug!("update: {}", match &result { Ok(release) => format!("newest is {}", release.tag), Err(err) => format!("check failed: {err}") });
-            let Some(app) = weak.upgrade() else { return };
-            let release = match result {
-                Ok(release) => release,
-                Err(err) => {
-                    if manual {
-                        app.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
-                    } else {
-                        retry_later();
-                    }
-                    return;
-                }
-            };
-            RETRIES.with(|r| r.borrow_mut().after_success());
-            {
-                let mut config = app.config.borrow_mut();
-                config.last_update_check = now_unix();
-                config.save();
-            }
-            if !is_newer(&release.tag) {
-                if manual {
-                    app.update_message(
-                        tr("Link Studio is up to date"),
-                        &trf("You have the newest version ({}).", &[&env!("CARGO_PKG_VERSION")]),
-                    );
-                }
+        LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
+        if !manual {
+            let config = self.config.borrow();
+            if config.skipped_version.as_deref() == Some(release.tag.as_str()) {
                 return;
             }
-            LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
-            let skipped = app.config.borrow().skipped_version.as_deref() == Some(release.tag.as_str());
-            if !manual && skipped {
+            let days = config.auto_update_check.then_some(config.update_check_days);
+            if !should_remind(&release.tag, config.update_notified.as_ref(), now, days) {
+                debug!("update: already told about {} recently, not again yet", release.tag);
                 return;
             }
-            if !manual {
-                let config = app.config.borrow();
-                let days = config.auto_update_check.then_some(config.update_check_days);
-                if !should_remind(&release.tag, config.update_notified.as_ref(), now_unix(), days) {
-                    debug!("update: already told about {} recently, not again yet", release.tag);
-                    return;
-                }
-            }
-            if manual || app.window.is_visible() {
-                app.show_update_dialog(release);
-            } else if let Some(application) = app.window.application() {
-                app.remember_notified(&release.tag);
-                debug!("update: notification for {}", release.tag);
-                let notification = gio::Notification::new(&trf("Link Studio {} is available", &[&release.version]));
-                notification.set_body(Some(tr("Click to see what is new and update.")));
-                notification.set_default_action("app.show-update");
-                application.send_notification(Some("update"), &notification);
-            }
-        });
+        }
+        // "Later" counts from here, not from when a notification is opened.
+        if manual || self.window.is_visible() {
+            self.remember_notified(&release.tag, Some(now));
+            self.show_update_dialog(release);
+        } else if let Some(application) = self.window.application() {
+            self.remember_notified(&release.tag, Some(now));
+            debug!("update: notification for {}", release.tag);
+            let notification = gio::Notification::new(&trf("Link Studio {} is available", &[&release.version]));
+            notification.set_body(Some(tr("Click to see what is new and update.")));
+            notification.set_default_action("app.show-update");
+            application.send_notification(Some("update"), &notification);
+        }
     }
 
-    /// Notes that the user was told about `tag` now, so "Later" lasts until the next interval.
-    fn remember_notified(&self, tag: &str) {
+    /// Notes when the user was told about `tag`, so "Later" lasts until the next interval. Without a
+    /// time, the next automatic check tells again.
+    fn remember_notified(&self, tag: &str, at: Option<i64>) {
         let mut config = self.config.borrow_mut();
-        config.update_notified = Some(Notified { tag: tag.to_owned(), at: Some(now_unix()) });
+        config.update_notified = Some(Notified { tag: tag.to_owned(), at });
         config.save();
     }
 
@@ -373,8 +440,7 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    pub(super) fn show_update_dialog(self: &Rc<Self>, release: Release) {
-        self.remember_notified(&release.tag);
+    fn show_update_dialog(self: &Rc<Self>, release: Release) {
         debug!("update: dialog for {}", release.tag);
         let installed = is_installed();
         let mut body = trf("You have version {}.", &[&env!("CARGO_PKG_VERSION")]);
@@ -481,13 +547,14 @@ impl App {
             Err(err) => {
                 dialog.set_can_close(true);
                 dialog.force_close();
+                self.remember_notified(&release.tag, None);
                 return self.update_message(tr("The update failed"), &trf("Error: {}", &[&err]));
             }
         };
         let reader = gio::DataInputStream::new(&process.stdout_pipe().expect("stdout is piped"));
         let buffer = log.buffer();
         let weak = Rc::downgrade(self);
-        let version = release.version.clone();
+        let (tag, version) = (release.tag.clone(), release.version.clone());
         glib::spawn_future_local(async move {
             while let Ok(Some(line)) = reader.read_line_utf8_future(glib::Priority::DEFAULT).await {
                 let line = line.trim();
@@ -511,6 +578,10 @@ impl App {
                     app.offer_restart(&version);
                 }
             } else {
+                // Not a "Later": offer it again at the next check.
+                if let Some(app) = weak.upgrade() {
+                    app.remember_notified(&tag, None);
+                }
                 dialog.set_heading(Some(tr("The update failed")));
                 dialog.set_body(tr("Link Studio was not changed. See the details below."));
                 details.set_expanded(true);
@@ -618,12 +689,7 @@ impl App {
             app.config.borrow_mut().update_check_on_start = row.is_active();
             app.config.borrow().save();
         });
-        let weak = Rc::downgrade(self);
-        check.connect_clicked(move |_| {
-            if let Some(app) = weak.upgrade() {
-                app.check_for_updates(true);
-            }
-        });
+        check.connect_clicked(|_| check_for_updates(true));
         group
     }
 }
@@ -686,8 +752,59 @@ mod tests {
         let mut retries = Retries::default();
         let delays: Vec<Option<u64>> = (0..5).map(|_| retries.after_failure()).collect();
         assert_eq!(delays, [Some(120), Some(600), Some(1800), None, None]);
-        retries.after_success();
+        // A success, or a new scheduled check, gives all three back.
+        retries.reset();
         assert_eq!(retries.after_failure(), Some(120));
+    }
+
+    /// A release newer than any real one, last mentioned at `at`.
+    fn put_off(at: Option<i64>, last_check: i64) -> Config {
+        Config {
+            auto_update_check: true,
+            update_check_days: 30,
+            last_update_check: last_check,
+            update_notified: Some(Notified { tag: "v99.0.0".into(), at }),
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn reminders_are_not_pushed_back() {
+        let day = 24 * 3600;
+        let told = 1_000 * day;
+        // A start-up check on day 29 does not move the reminder on day 30.
+        let mut config = put_off(Some(told), told + 29 * day);
+        assert!(!interval_check_due(&config, told + 29 * day + 3600));
+        assert!(interval_check_due(&config, told + 30 * day));
+        // Skipped, or automatic checks off: no reminder.
+        config.skipped_version = Some("v99.0.0".into());
+        assert!(!interval_check_due(&config, told + 30 * day));
+        config.skipped_version = None;
+        config.auto_update_check = false;
+        assert!(!interval_check_due(&config, told + 30 * day));
+        // Already updated to it: nothing to remind about.
+        let mut config = put_off(Some(told), told + 29 * day);
+        config.update_notified = Some(Notified { tag: format!("v{}", env!("CARGO_PKG_VERSION")), at: Some(told) });
+        assert!(!interval_check_due(&config, told + 30 * day));
+        // A failed installation (no time) is offered again at once.
+        assert!(interval_check_due(&put_off(None, told), told + 3600));
+    }
+
+    #[test]
+    fn retries_stop_when_not_wanted() {
+        let now = 1_000 * 24 * 3600;
+        let mut config = Config { auto_update_check: false, update_check_on_start: true, last_update_check: 0, ..Config::default() };
+        assert!(retry_wanted(&config, true, now));
+        // The start-up check has already succeeded, or a manual one did meanwhile.
+        assert!(!retry_wanted(&config, false, now));
+        config.last_update_check = now - 60;
+        assert!(!retry_wanted(&config, true, now));
+        // Turned off while waiting.
+        config.last_update_check = 0;
+        config.update_check_on_start = false;
+        assert!(!retry_wanted(&config, true, now));
+        config.auto_update_check = true;
+        assert!(retry_wanted(&config, false, now));
     }
 
     #[test]

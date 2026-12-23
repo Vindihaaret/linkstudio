@@ -1116,7 +1116,7 @@ impl App {
             if page.as_deref() == Some("about") {
                 app.show_about();
             } else if page.as_deref() == Some("update-check") {
-                app.check_for_updates(true);
+                update::check_for_updates(true);
             } else if let Some(prefs_page) = page.as_deref().and_then(|p| p.strip_prefix("preferences")) {
                 let dialog = app.show_preferences();
                 if let Some(name) = prefs_page.strip_prefix('-') {
@@ -1342,13 +1342,8 @@ impl App {
                 }
             })
             .build();
-        let weak = Rc::downgrade(self);
         let check_update = gio::ActionEntry::builder("check-update")
-            .activate(move |_: &adw::ApplicationWindow, _, _| {
-                if let Some(app) = weak.upgrade() {
-                    app.check_for_updates(true);
-                }
-            })
+            .activate(|_: &adw::ApplicationWindow, _, _| update::check_for_updates(true))
             .build();
         let weak = Rc::downgrade(self);
         let preferences = gio::ActionEntry::builder("preferences")

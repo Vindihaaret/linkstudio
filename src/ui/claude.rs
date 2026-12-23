@@ -17,7 +17,7 @@ use base64::Engine;
 use gtk::{gio, glib};
 use serde_json::{json, Map, Value};
 
-use super::{degrees, gimbal_position, reset_value, snap_degree, App, CURRENT, EXPOSURE_MAX_EV};
+use super::{degrees, gimbal_position, reset_value, round_button, snap_degree, App, CURRENT, EXPOSURE_MAX_EV};
 use crate::debuglog::debug;
 use crate::camera::{cid, CtrlKind, EXPOSURE_UNITS_PER_EV};
 use crate::i18n::{tr, trf};
@@ -734,24 +734,14 @@ impl App {
             .build();
         let has_claude = glib::find_program_in_path("claude").is_some();
         let add = gtk::Button::builder().label(tr("Add")).valign(gtk::Align::Center).visible(has_claude).build();
-        let copy_code = gtk::Button::builder()
-            .icon_name("edit-copy-symbolic")
-            .tooltip_text(tr("Copy"))
-            .valign(gtk::Align::Center)
-            .css_classes(["flat"])
-            .build();
+        let copy_code = round_button("edit-copy-symbolic", tr("Copy"));
         code.add_suffix(&add);
         code.add_suffix(&copy_code);
         let desktop = adw::ActionRow::builder()
             .title(tr("Claude Desktop"))
             .subtitle(tr("Add this to claude_desktop_config.json"))
             .build();
-        let copy_desktop = gtk::Button::builder()
-            .icon_name("edit-copy-symbolic")
-            .tooltip_text(tr("Copy"))
-            .valign(gtk::Align::Center)
-            .css_classes(["flat"])
-            .build();
+        let copy_desktop = round_button("edit-copy-symbolic", tr("Copy"));
         desktop.add_suffix(&copy_desktop);
         connect.add(&code);
         connect.add(&desktop);

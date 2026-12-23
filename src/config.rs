@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 /// WebCamControl stores pan/tilt in degrees; V4L2 uses arc seconds.
 const ARCSEC_PER_DEGREE: i32 = 3600;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Position {
     pub name: String,
     pub pan: i32,
@@ -18,7 +18,7 @@ pub struct Position {
     pub zoom: i32,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Profile {
     pub name: String,
     /// V4L2 control id (hex) → value.
@@ -143,6 +143,36 @@ fn config_path() -> PathBuf {
 }
 
 impl Config {
+    /// Undo for a deleted position: back where it was, or last if the list is shorter now.
+    pub fn restore_position(&mut self, index: usize, position: Position) {
+        self.positions.insert(index.min(self.positions.len()), position);
+    }
+
+    /// Undo for a replaced position: `new` becomes `old` again, also if it was moved meanwhile.
+    pub fn revert_position(&mut self, new: &Position, old: Position) {
+        if let Some(position) = self.positions.iter_mut().find(|p| *p == new) {
+            *position = old;
+        }
+    }
+
+    /// Undo for a deleted profile. A profile saved under the same name meanwhile is kept instead.
+    pub fn restore_profile(&mut self, index: usize, profile: Profile, was_startup: bool) {
+        if self.profiles.iter().any(|p| p.name == profile.name) {
+            return;
+        }
+        if was_startup && self.startup_profile.is_none() {
+            self.startup_profile = Some(profile.name.clone());
+        }
+        self.profiles.insert(index.min(self.profiles.len()), profile);
+    }
+
+    /// Undo for a profile that was saved over.
+    pub fn revert_profile(&mut self, old: Profile) {
+        if let Some(profile) = self.profiles.iter_mut().find(|p| p.name == old.name) {
+            *profile = old;
+        }
+    }
+
     /// Only the debug log switch, for `debuglog` in every process.
     pub fn read_debug_log() -> bool {
         #[derive(Deserialize)]
@@ -238,6 +268,44 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn undo_restores_positions() {
+        let at = |name: &str, pan: i32| Position { name: name.into(), pan, tilt: 0, zoom: 100 };
+        let mut config = Config { positions: vec![at("a", 1), at("b", 2), at("c", 3)], ..Config::default() };
+        let before = config.positions.clone();
+        let removed = config.positions.remove(1);
+        config.restore_position(1, removed);
+        assert_eq!(config.positions, before);
+        // The list got shorter meanwhile.
+        config.positions.truncate(1);
+        config.restore_position(2, at("c", 3));
+        assert_eq!(config.positions, [at("a", 1), at("c", 3)]);
+        // Replaced, then moved: the right one is reverted.
+        config.positions = vec![at("b", 2), at("a", 9)];
+        config.revert_position(&at("a", 9), at("a", 1));
+        assert_eq!(config.positions, [at("b", 2), at("a", 1)]);
+        // Deleted meanwhile: nothing happens.
+        config.revert_position(&at("x", 9), at("x", 1));
+        assert_eq!(config.positions.len(), 2);
+    }
+
+    #[test]
+    fn undo_restores_profiles() {
+        let named = |name: &str, framing: u8| Profile { name: name.into(), framing: Some(framing), ..Profile::default() };
+        let mut config = Config { profiles: vec![named("b", 2)], ..Config::default() };
+        config.restore_profile(0, named("a", 1), true);
+        assert_eq!(config.profiles, [named("a", 1), named("b", 2)]);
+        assert_eq!(config.startup_profile.as_deref(), Some("a"));
+        // Saved again under the same name: the new one stays, and so does the start-up choice.
+        config.restore_profile(0, named("b", 7), true);
+        assert_eq!(config.profiles.len(), 2);
+        assert_eq!(config.startup_profile.as_deref(), Some("a"));
+        config.revert_profile(named("b", 5));
+        assert_eq!(config.profiles[1], named("b", 5));
+        config.revert_profile(named("gone", 1));
+        assert_eq!(config.profiles.len(), 2);
+    }
 
     #[test]
     fn missing_fields_get_defaults() {

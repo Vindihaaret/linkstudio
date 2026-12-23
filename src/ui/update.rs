@@ -455,8 +455,8 @@ impl App {
                 .wrap(true)
                 .xalign(0.0)
                 .valign(gtk::Align::Start)
-                .margin_top(10)
-                .margin_bottom(10)
+                .margin_top(12)
+                .margin_bottom(12)
                 .margin_start(12)
                 .margin_end(12)
                 .build();
@@ -510,7 +510,7 @@ impl App {
             .hexpand(true)
             .css_classes(["dim-label"])
             .build();
-        let status_row = gtk::Box::builder().spacing(10).build();
+        let status_row = gtk::Box::builder().spacing(12).build();
         status_row.append(&spinner);
         status_row.append(&status);
         let log = gtk::TextView::builder()

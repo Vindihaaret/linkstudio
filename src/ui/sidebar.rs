@@ -89,31 +89,11 @@ impl App {
                 if let Some(subtitle) = subtitle {
                     row.set_subtitle(subtitle);
                 }
-                let scale = gtk::Scale::with_range(
-                    gtk::Orientation::Horizontal,
-                    info.min as f64,
-                    info.max as f64,
-                    info.step.max(1) as f64,
-                );
-                scale.set_digits(0);
-                scale.set_round_digits(0);
-                scale.set_draw_value(true);
-                scale.set_value_pos(gtk::PositionType::Right);
-                // Same width on every row, so the sliders line up.
-                scale.set_width_request(200);
-                scale.set_valign(gtk::Align::Center);
+                let range = (info.min as f64, info.max as f64, info.step.max(1) as f64);
+                let (scale, reset) = settings_slider(&title, range, 0, info.default as f64);
                 if id == cid::WHITE_BALANCE_TEMPERATURE {
                     scale.set_format_value_func(|_, v| format!("{v:.0} K"));
                 }
-                if info.min < info.default && info.default < info.max {
-                    scale.add_mark(info.default as f64, gtk::PositionType::Bottom, None);
-                }
-                let reset = gtk::Button::builder()
-                    .icon_name("edit-undo-symbolic")
-                    .tooltip_text(tr("Reset to default"))
-                    .valign(gtk::Align::Center)
-                    .css_classes(["flat", "circular"])
-                    .build();
                 row.add_suffix(&scale);
                 row.add_suffix(&reset);
 
@@ -123,10 +103,6 @@ impl App {
                         app.set_control(id, scale.value().round() as i32);
                     }
                 });
-                let default = info.default as f64;
-                show_reset_when_changed(&scale, &reset, default);
-                let target = scale.clone();
-                reset.connect_clicked(move |_| target.set_value(default));
                 Bound::Scale { info: info.clone(), row, scale }
             }
             CtrlKind::Boolean => {
@@ -175,21 +151,8 @@ impl App {
             .title(tr("Exposure compensation"))
             .subtitle(tr("Brighter or darker image, in EV steps"))
             .build();
-        let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, -EXPOSURE_MAX_EV, EXPOSURE_MAX_EV, 0.1);
-        scale.set_digits(1);
-        scale.set_round_digits(1);
-        scale.set_draw_value(true);
-        scale.set_value_pos(gtk::PositionType::Right);
-        scale.set_width_request(200);
-        scale.set_valign(gtk::Align::Center);
+        let (scale, reset) = settings_slider(tr("Exposure compensation"), (-EXPOSURE_MAX_EV, EXPOSURE_MAX_EV, 0.1), 1, 0.0);
         scale.set_format_value_func(|_, ev| format!("{ev:+.1} EV"));
-        scale.add_mark(0.0, gtk::PositionType::Bottom, None);
-        let reset = gtk::Button::builder()
-            .icon_name("edit-undo-symbolic")
-            .tooltip_text(tr("Reset to default"))
-            .valign(gtk::Align::Center)
-            .css_classes(["flat", "circular"])
-            .build();
         row.add_suffix(&scale);
         row.add_suffix(&reset);
         let weak = Rc::downgrade(self);
@@ -203,9 +166,6 @@ impl App {
                 app.report(n_("Could not change the setting: {}"), cam.set_exposure_compensation(value));
             }
         });
-        show_reset_when_changed(&scale, &reset, 0.0);
-        let target = scale.clone();
-        reset.connect_clicked(move |_| target.set_value(0.0));
         *self.exposure.borrow_mut() = Some(scale);
         Some(row)
     }
@@ -477,7 +437,7 @@ impl App {
             .hexpand(true)
             .css_classes(["dim-label"])
             .build();
-        let status_row = gtk::Box::builder().spacing(10).build();
+        let status_row = gtk::Box::builder().spacing(12).build();
         status_row.append(&spinner);
         status_row.append(&status);
         let log = gtk::TextView::builder()
@@ -632,24 +592,12 @@ impl App {
                 .subtitle(if is_startup { tr("Applied automatically on connect") } else { tr("Click to apply") })
                 .activatable(true)
                 .build();
-            let star = gtk::Button::builder()
-                .icon_name(if is_startup { "starred-symbolic" } else { "non-starred-symbolic" })
-                .tooltip_text(tr("Apply automatically when the camera is connected"))
-                .valign(gtk::Align::Center)
-                .css_classes(["flat", "circular"])
-                .build();
-            let delete = gtk::Button::builder()
-                .icon_name("edit-delete-symbolic")
-                .tooltip_text(tr("Delete profile"))
-                .valign(gtk::Align::Center)
-                .css_classes(["flat", "circular"])
-                .build();
-            let update = gtk::Button::builder()
-                .icon_name("document-save-symbolic")
-                .tooltip_text(tr("Replace with the current settings"))
-                .valign(gtk::Align::Center)
-                .css_classes(["flat", "circular"])
-                .build();
+            let star = round_button(
+                if is_startup { "starred-symbolic" } else { "non-starred-symbolic" },
+                tr("Apply automatically when the camera is connected"),
+            );
+            let delete = round_button("edit-delete-symbolic", tr("Delete profile"));
+            let update = round_button("document-save-symbolic", tr("Replace with the current settings"));
             row.add_suffix(&star);
             row.add_suffix(&update);
             row.add_suffix(&delete);
@@ -688,16 +636,21 @@ impl App {
             let weak = Rc::downgrade(self);
             delete.connect_clicked(move |_| {
                 let Some(app) = weak.upgrade() else { return };
-                {
-                    let mut config = app.config.borrow_mut();
-                    config.profiles.retain(|p| p.name != name);
-                    if config.startup_profile.as_deref() == Some(name.as_str()) {
-                        config.startup_profile = None;
-                    }
-                    config.save();
+                let mut config = app.config.borrow_mut();
+                let Some(at) = config.profiles.iter().position(|p| p.name == name) else { return };
+                let removed = config.profiles.remove(at);
+                let was_startup = config.startup_profile.as_deref() == Some(name.as_str());
+                if was_startup {
+                    config.startup_profile = None;
                 }
+                config.save();
+                drop(config);
                 app.rebuild_profiles();
-                app.toast(&trf("Profile “{}” deleted", &[&name]));
+                app.toast_undo(&trf("Profile “{}” deleted", &[&name]), move |app| {
+                    app.config.borrow_mut().restore_profile(at, removed.clone(), was_startup);
+                    app.config.borrow().save();
+                    app.rebuild_profiles();
+                });
             });
 
             group.add(&row);
@@ -722,16 +675,28 @@ impl App {
         if cam.can_set_group_tracking() {
             profile.group_tracking = cam.group_tracking().ok();
         }
-        {
+        let replaced = {
             let mut config = self.config.borrow_mut();
-            match config.profiles.iter_mut().find(|p| p.name == name) {
-                Some(existing) => *existing = profile,
-                None => config.profiles.push(profile),
-            }
+            let replaced = match config.profiles.iter_mut().find(|p| p.name == name) {
+                Some(existing) => Some(std::mem::replace(existing, profile)),
+                None => {
+                    config.profiles.push(profile);
+                    None
+                }
+            };
             config.save();
-        }
+            replaced
+        };
         self.rebuild_profiles();
-        self.toast(&trf("Profile “{}” saved", &[&name]));
+        let message = trf("Profile “{}” saved", &[&name]);
+        match replaced {
+            Some(old) => self.toast_undo(&message, move |app| {
+                app.config.borrow_mut().revert_profile(old.clone());
+                app.config.borrow().save();
+                app.rebuild_profiles();
+            }),
+            None => self.toast(&message),
+        }
     }
 
     pub(super) fn apply_profile(self: &Rc<Self>, profile: &Profile) {

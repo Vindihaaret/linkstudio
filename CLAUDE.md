@@ -56,6 +56,10 @@ The `src/ui/*.rs` files are `impl App` blocks with `use super::*;`; methods call
 - GTK/libadwaita: wrapped labels in the sidebar need `max_width_chars(1)`; `icon_group` hides the group's
   own title widget; a `PopoverMenu` parented to a widget must be unparented on destroy, and lists that own
   the menu are rebuilt from an idle callback (`rebuild_positions_later`).
+- Colors in the `CSS` constant are named with `@define-color link_…` at its top; use the names. Styles that
+  only fit normal contrast go under `.link-glass`, which is missing in high contrast.
+- Deleting or replacing something the user saved shows `toast_undo`, not `toast`.
+- A slider needs an accessible name; `settings_slider` sets it.
 - xgettext reads the Rust files as C: `tr("…")`/`trf("…")` with a literal is extracted, also in tests.
 
 ## Checks before saying something works

@@ -86,31 +86,37 @@ impl App {
         replace.connect_activate(move |_, _| {
             let Some(app) = weak.upgrade() else { return };
             let Some(current) = app.current_position(String::new()) else { return };
-            {
-                let mut config = app.config.borrow_mut();
-                if let Some(p) = config.positions.get_mut(index) {
-                    p.pan = current.pan;
-                    p.tilt = current.tilt;
-                    p.zoom = current.zoom;
-                }
-                config.save();
-            }
+            let mut config = app.config.borrow_mut();
+            let Some(position) = config.positions.get_mut(index) else { return };
+            let new = Position { name: position.name.clone(), ..current };
+            let old = std::mem::replace(position, new.clone());
+            config.save();
+            drop(config);
             app.rebuild_positions_later();
-            app.toast(tr("Position updated"));
+            app.toast_undo(tr("Position updated"), move |app| {
+                app.config.borrow_mut().revert_position(&new, old.clone());
+                app.config.borrow().save();
+                app.rebuild_positions();
+            });
         });
         actions.add_action(&replace);
         let delete = gio::SimpleAction::new("delete", None);
         let weak = Rc::downgrade(self);
         delete.connect_activate(move |_, _| {
             let Some(app) = weak.upgrade() else { return };
-            {
-                let mut config = app.config.borrow_mut();
-                if index < config.positions.len() {
-                    config.positions.remove(index);
-                }
-                config.save();
+            let mut config = app.config.borrow_mut();
+            if index >= config.positions.len() {
+                return;
             }
+            let removed = config.positions.remove(index);
+            config.save();
+            drop(config);
             app.rebuild_positions_later();
+            app.toast_undo(&trf("Position “{}” deleted", &[&removed.name]), move |app| {
+                app.config.borrow_mut().restore_position(index, removed.clone());
+                app.config.borrow().save();
+                app.rebuild_positions();
+            });
         });
         actions.add_action(&delete);
         let rename = gio::SimpleAction::new("rename", None);

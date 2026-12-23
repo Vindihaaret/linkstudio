@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Link Studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:45+0100\n"
+"POT-Creation-Date: 2026-12-23 19:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/config.rs:224
+#: src/config.rs:254
 msgid "Position"
 msgstr ""
 
@@ -59,27 +59,27 @@ msgstr ""
 msgid "Show Link Studio"
 msgstr ""
 
-#: src/tray.rs:113 src/ui.rs:895
+#: src/tray.rs:113 src/ui.rs:951
 msgid "Saved Positions"
 msgstr ""
 
-#: src/tray.rs:114 src/ui/sidebar.rs:20 src/ui/sidebar.rs:595
+#: src/tray.rs:114 src/ui/sidebar.rs:20 src/ui/sidebar.rs:555
 msgid "Profiles"
 msgstr ""
 
-#: src/tray.rs:117 src/ui.rs:710
+#: src/tray.rs:117 src/ui.rs:773
 msgid "Virtual camera"
 msgstr ""
 
-#: src/tray.rs:125 src/ui.rs:708 src/ui.rs:1631
+#: src/tray.rs:125 src/ui.rs:771 src/ui.rs:1709
 msgid "AI tracking"
 msgstr ""
 
-#: src/tray.rs:133 src/ui/dialogs.rs:137 src/ui.rs:709 src/ui.rs:848
+#: src/tray.rs:133 src/ui/dialogs.rs:137 src/ui.rs:772 src/ui.rs:904
 msgid "Privacy"
 msgstr ""
 
-#: src/tray.rs:142 src/ui/dialogs.rs:340 src/ui.rs:674
+#: src/tray.rs:142 src/ui/dialogs.rs:340 src/ui.rs:737
 msgid "Quit"
 msgstr ""
 
@@ -223,35 +223,35 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#: src/ui/claude.rs:739 src/ui/claude.rs:751
+#: src/ui/claude.rs:737 src/ui/claude.rs:744
 msgid "Copy"
 msgstr ""
 
-#: src/ui/claude.rs:746
+#: src/ui/claude.rs:741
 msgid "Claude Desktop"
 msgstr ""
 
-#: src/ui/claude.rs:747
+#: src/ui/claude.rs:742
 msgid "Add this to claude_desktop_config.json"
 msgstr ""
 
-#: src/ui/claude.rs:781
+#: src/ui/claude.rs:771
 msgid "Copied"
 msgstr ""
 
-#: src/ui/claude.rs:795
+#: src/ui/claude.rs:785
 msgid "Could not run the claude command"
 msgstr ""
 
-#: src/ui/claude.rs:804
+#: src/ui/claude.rs:794
 msgid "Link Studio was added to Claude Code"
 msgstr ""
 
-#: src/ui/claude.rs:808
+#: src/ui/claude.rs:798
 msgid "Link Studio is already added to Claude Code"
 msgstr ""
 
-#: src/ui/claude.rs:810 src/ui/claude.rs:813
+#: src/ui/claude.rs:800 src/ui/claude.rs:803
 msgid "Could not add it: {}"
 msgstr ""
 
@@ -413,7 +413,7 @@ msgstr ""
 msgid "Also remove the virtual camera setup (needs the administrator password)"
 msgstr ""
 
-#: src/ui/dialogs.rs:277 src/ui/positions.rs:234 src/ui/positions.rs:271
+#: src/ui/dialogs.rs:277 src/ui/positions.rs:240 src/ui/positions.rs:277
 msgid "Cancel"
 msgstr ""
 
@@ -439,7 +439,7 @@ msgstr ""
 msgid "Uninstalled"
 msgstr ""
 
-#: src/ui/dialogs.rs:319 src/ui/dialogs.rs:344 src/ui/sidebar.rs:503
+#: src/ui/dialogs.rs:319 src/ui/dialogs.rs:344 src/ui/sidebar.rs:463
 #: src/ui/update.rs:536
 msgid "Close"
 msgstr ""
@@ -488,7 +488,7 @@ msgstr ""
 msgid "Fullscreen preview"
 msgstr ""
 
-#: src/ui/dialogs.rs:343 src/ui.rs:670
+#: src/ui/dialogs.rs:343 src/ui.rs:733
 msgid "Keyboard Shortcuts"
 msgstr ""
 
@@ -500,59 +500,63 @@ msgstr ""
 msgid "Click to move the camera there. Right-click to replace or delete."
 msgstr ""
 
-#: src/ui/positions.rs:99
+#: src/ui/positions.rs:96
 msgid "Position updated"
 msgstr ""
 
-#: src/ui/positions.rs:147
+#: src/ui/positions.rs:115
+msgid "Position “{}” deleted"
+msgstr ""
+
+#: src/ui/positions.rs:153
 msgid "Rename…"
 msgstr ""
 
-#: src/ui/positions.rs:148
+#: src/ui/positions.rs:154
 msgid "Replace with the current position"
 msgstr ""
 
-#: src/ui/positions.rs:151
+#: src/ui/positions.rs:157
 msgid "Move earlier"
 msgstr ""
 
-#: src/ui/positions.rs:152
+#: src/ui/positions.rs:158
 msgid "Move later"
 msgstr ""
 
-#: src/ui/positions.rs:155
+#: src/ui/positions.rs:161
 msgid "Delete position"
 msgstr ""
 
-#: src/ui/positions.rs:218
+#: src/ui/positions.rs:224
 msgid "AI tracking was turned off to move the camera"
 msgstr ""
 
-#: src/ui/positions.rs:232
+#: src/ui/positions.rs:238
 msgid "Rename Position"
 msgstr ""
 
-#: src/ui/positions.rs:234
+#: src/ui/positions.rs:240
 msgid "Rename"
 msgstr ""
 
-#: src/ui/positions.rs:267
+#: src/ui/positions.rs:273
 msgid "Position {}"
 msgstr ""
 
-#: src/ui/positions.rs:269 src/ui.rs:890
+#: src/ui/positions.rs:275 src/ui.rs:946
 msgid "Save Position"
 msgstr ""
 
-#: src/ui/positions.rs:269
+#: src/ui/positions.rs:275
 msgid "Give the current camera position a name."
 msgstr ""
 
-#: src/ui/positions.rs:271
+#: src/ui/positions.rs:277
 msgid "Save"
 msgstr ""
 
-#: src/ui/positions.rs:292
+#: src/ui/positions.rs:298
 msgid "“{}” saved"
 msgstr ""
 
@@ -572,257 +576,265 @@ msgstr ""
 msgid "4K (2160p)"
 msgstr ""
 
-#: src/ui.rs:299 src/ui/sidebar.rs:14
+#: src/ui.rs:332 src/ui/sidebar.rs:14
 msgid "Image"
 msgstr ""
 
-#: src/ui.rs:305
+#: src/ui.rs:338
 msgid "Exposure"
 msgstr ""
 
-#: src/ui.rs:317
+#: src/ui.rs:350
 msgid "White balance"
 msgstr ""
 
-#: src/ui.rs:322 src/ui.rs:356
+#: src/ui.rs:355 src/ui.rs:389
 msgid "Focus"
 msgstr ""
 
-#: src/ui.rs:324
+#: src/ui.rs:357
 msgid "Flicker"
 msgstr ""
 
-#: src/ui.rs:326
+#: src/ui.rs:359
 msgid "Use 50 Hz in Europe and most of the world, 60 Hz in North America."
 msgstr ""
 
-#: src/ui.rs:342
+#: src/ui.rs:375
 msgid "Brightness"
 msgstr ""
 
-#: src/ui.rs:343
+#: src/ui.rs:376
 msgid "Contrast"
 msgstr ""
 
-#: src/ui.rs:344
+#: src/ui.rs:377
 msgid "Saturation"
 msgstr ""
 
-#: src/ui.rs:345
+#: src/ui.rs:378
 msgid "Hue"
 msgstr ""
 
-#: src/ui.rs:346
+#: src/ui.rs:379
 msgid "Sharpness"
 msgstr ""
 
-#: src/ui.rs:347
+#: src/ui.rs:380
 msgid "Gamma"
 msgstr ""
 
-#: src/ui.rs:348
+#: src/ui.rs:381
 msgid "Exposure mode"
 msgstr ""
 
-#: src/ui.rs:349
+#: src/ui.rs:382
 msgid "Exposure time"
 msgstr ""
 
-#: src/ui.rs:350
+#: src/ui.rs:383
 msgid "Allow lower frame rate"
 msgstr ""
 
-#: src/ui.rs:350
+#: src/ui.rs:383
 msgid "Gives a brighter image in dark rooms"
 msgstr ""
 
-#: src/ui.rs:351
+#: src/ui.rs:384
 msgid "Gain"
 msgstr ""
 
-#: src/ui.rs:352
+#: src/ui.rs:385
 msgid "Backlight compensation"
 msgstr ""
 
-#: src/ui.rs:353
+#: src/ui.rs:386
 msgid "Automatic white balance"
 msgstr ""
 
-#: src/ui.rs:354
+#: src/ui.rs:387
 msgid "Color temperature"
 msgstr ""
 
-#: src/ui.rs:354
+#: src/ui.rs:387
 msgid "Low is warmer, high is cooler"
 msgstr ""
 
-#: src/ui.rs:355
+#: src/ui.rs:388
 msgid "Autofocus"
 msgstr ""
 
-#: src/ui.rs:356
+#: src/ui.rs:389
 msgid "Low is near, high is far away"
 msgstr ""
 
-#: src/ui.rs:357
+#: src/ui.rs:390
 msgid "Anti-flicker"
 msgstr ""
 
-#: src/ui.rs:366
+#: src/ui.rs:399
 msgid "Off"
 msgstr ""
 
-#: src/ui.rs:367
+#: src/ui.rs:400
 msgid "Manual"
 msgstr ""
 
-#: src/ui.rs:368
+#: src/ui.rs:401
 msgid "Automatic"
 msgstr ""
 
-#: src/ui.rs:369
+#: src/ui.rs:402
 msgid "Shutter priority"
 msgstr ""
 
-#: src/ui.rs:397
+#: src/ui.rs:430
 msgid "Pan {}° · Tilt {}°"
 msgstr ""
 
-#: src/ui.rs:660
+#: src/ui.rs:689
+msgid "Reset to default"
+msgstr ""
+
+#: src/ui.rs:723
 msgid "Looking for camera…"
 msgstr ""
 
-#: src/ui.rs:665
+#: src/ui.rs:728
 msgid "Preview on/off (Ctrl+P)"
 msgstr ""
 
-#: src/ui.rs:669
+#: src/ui.rs:732
 msgid "Preferences"
 msgstr ""
 
-#: src/ui.rs:671
+#: src/ui.rs:734
 msgid "Check for Updates…"
 msgstr ""
 
-#: src/ui.rs:672
+#: src/ui.rs:735
 msgid "About Link Studio"
 msgstr ""
 
-#: src/ui.rs:680
+#: src/ui.rs:743
 msgid "Main Menu"
 msgstr ""
 
-#: src/ui.rs:684
+#: src/ui.rs:747
 msgid "Show settings (F9)"
 msgstr ""
 
-#: src/ui.rs:711
+#: src/ui.rs:774
 msgid "Claude is looking"
 msgstr ""
 
-#: src/ui.rs:741
+#: src/ui.rs:804
 msgid "Rule-of-thirds lines (only in the preview)"
 msgstr ""
 
-#: src/ui.rs:747
+#: src/ui.rs:810
 msgid "Mirror the preview (does not affect other programs)"
 msgstr ""
 
-#: src/ui.rs:753
+#: src/ui.rs:814
 msgid "Take photo (Ctrl+S)"
 msgstr ""
 
-#: src/ui.rs:758 src/ui.rs:1493
+#: src/ui.rs:815 src/ui.rs:1571
 msgid "Fullscreen (F11)"
 msgstr ""
 
-#: src/ui.rs:769 src/ui/stream.rs:109 src/ui/stream.rs:260
+#: src/ui.rs:824 src/ui/stream.rs:109 src/ui/stream.rs:260
 msgid "Start Preview"
 msgstr ""
 
-#: src/ui.rs:775 src/ui/stream.rs:106 src/ui/stream.rs:111
+#: src/ui.rs:830 src/ui/stream.rs:106 src/ui/stream.rs:111
 msgid "Preview is off"
 msgstr ""
 
-#: src/ui.rs:777 src/ui/stream.rs:257
+#: src/ui.rs:832 src/ui/stream.rs:257
 msgid ""
 "Other programs, such as Teams or Zoom, can use the camera while the preview "
 "is off."
 msgstr ""
 
-#: src/ui.rs:793
+#: src/ui.rs:848
 msgid "Tilt up (Ctrl+↑)"
 msgstr ""
 
-#: src/ui.rs:794
+#: src/ui.rs:849
 msgid "Tilt down (Ctrl+↓)"
 msgstr ""
 
-#: src/ui.rs:795
+#: src/ui.rs:850
 msgid "Pan left (Ctrl+←)"
 msgstr ""
 
-#: src/ui.rs:796
+#: src/ui.rs:851
 msgid "Pan right (Ctrl+→)"
 msgstr ""
 
-#: src/ui.rs:797
+#: src/ui.rs:852
 msgid "Center the camera (Ctrl+Home)"
 msgstr ""
 
-#: src/ui.rs:825
-msgid "Zoom out (Ctrl+−)"
-msgstr ""
-
-#: src/ui.rs:826
-msgid "Zoom in (Ctrl++)"
-msgstr ""
-
-#: src/ui.rs:849
-msgid "Point the camera down. Turn off to return to the previous position."
-msgstr ""
-
-#: src/ui.rs:860
+#: src/ui.rs:874 src/ui.rs:916
 msgid "Zoom"
 msgstr ""
 
-#: src/ui.rs:884
+#: src/ui.rs:881
+msgid "Zoom out (Ctrl+−)"
+msgstr ""
+
+#: src/ui.rs:882
+msgid "Zoom in (Ctrl++)"
+msgstr ""
+
+#: src/ui.rs:905
+msgid "Point the camera down. Turn off to return to the previous position."
+msgstr ""
+
+#: src/ui.rs:940
 msgid "No saved positions yet"
 msgstr ""
 
-#: src/ui.rs:935
+#: src/ui.rs:991
 msgid "No Insta360 Link Found"
 msgstr ""
 
-#: src/ui.rs:936
+#: src/ui.rs:992
 msgid "Connect the camera with USB. Link Studio connects automatically."
 msgstr ""
 
-#: src/ui.rs:1281
+#: src/ui.rs:1257
+msgid "Undo"
+msgstr ""
+
+#: src/ui.rs:1359
 msgid "Could not zoom: {}"
 msgstr ""
 
-#: src/ui.rs:1493
+#: src/ui.rs:1571
 msgid "Leave fullscreen (Esc)"
 msgstr ""
 
-#: src/ui.rs:1504
+#: src/ui.rs:1582
 msgid "Cannot open the camera: {}"
 msgstr ""
 
-#: src/ui.rs:1524
+#: src/ui.rs:1602
 msgid "{} · connected"
 msgstr ""
 
-#: src/ui.rs:1547 src/ui/sidebar.rs:672
+#: src/ui.rs:1625 src/ui/sidebar.rs:620
 msgid "Profile “{}” applied"
 msgstr ""
 
-#: src/ui.rs:1571
+#: src/ui.rs:1649
 msgid "Not connected"
 msgstr ""
 
-#: src/ui.rs:1574
+#: src/ui.rs:1652
 msgid "The camera was disconnected"
 msgstr ""
 
@@ -834,7 +846,7 @@ msgstr ""
 msgid "Effects"
 msgstr ""
 
-#: src/ui/sidebar.rs:22 src/ui/sidebar.rs:774
+#: src/ui/sidebar.rs:22 src/ui/sidebar.rs:739
 msgid "Camera"
 msgstr ""
 
@@ -846,325 +858,321 @@ msgstr ""
 msgid "Reset All Image Settings"
 msgstr ""
 
-#: src/ui/sidebar.rs:113 src/ui/sidebar.rs:189
-msgid "Reset to default"
-msgstr ""
-
-#: src/ui/sidebar.rs:175
+#: src/ui/sidebar.rs:151 src/ui/sidebar.rs:154
 msgid "Exposure compensation"
 msgstr ""
 
-#: src/ui/sidebar.rs:176
+#: src/ui/sidebar.rs:152
 msgid "Brighter or darker image, in EV steps"
 msgstr ""
 
-#: src/ui/sidebar.rs:203 src/ui/sidebar.rs:219
+#: src/ui/sidebar.rs:166 src/ui/sidebar.rs:179
 msgid "Could not change the setting: {}"
 msgstr ""
 
-#: src/ui/sidebar.rs:246
+#: src/ui/sidebar.rs:206
 msgid "Image settings reset"
 msgstr ""
 
-#: src/ui/sidebar.rs:253
+#: src/ui/sidebar.rs:213
 msgid "AI Tracking"
 msgstr ""
 
-#: src/ui/sidebar.rs:255
+#: src/ui/sidebar.rs:215
 msgid ""
 "The camera uses its gimbal to keep you in the picture automatically. It "
 "turns tracking off by itself after 60 seconds with no one in the picture."
 msgstr ""
 
-#: src/ui/sidebar.rs:258
+#: src/ui/sidebar.rs:218
 msgid "Follow Me"
 msgstr ""
 
-#: src/ui/sidebar.rs:259
+#: src/ui/sidebar.rs:219
 msgid "Ctrl+T turns tracking on and off"
 msgstr ""
 
-#: src/ui/sidebar.rs:263
+#: src/ui/sidebar.rs:223
 msgid "Framing"
 msgstr ""
 
-#: src/ui/sidebar.rs:264
+#: src/ui/sidebar.rs:224
 msgid "How much of you stays in the picture"
 msgstr ""
 
-#: src/ui/sidebar.rs:268
+#: src/ui/sidebar.rs:228
 msgid "Who to Follow"
 msgstr ""
 
-#: src/ui/sidebar.rs:269
+#: src/ui/sidebar.rs:229
 msgid "One person"
 msgstr ""
 
-#: src/ui/sidebar.rs:269
+#: src/ui/sidebar.rs:229
 msgid "Group"
 msgstr ""
 
-#: src/ui/sidebar.rs:273
+#: src/ui/sidebar.rs:233
 msgid "A special mode is active"
 msgstr ""
 
-#: src/ui/sidebar.rs:274
+#: src/ui/sidebar.rs:234
 msgid "DeskView, whiteboard or overhead view – often started by a hand gesture"
 msgstr ""
 
-#: src/ui/sidebar.rs:279
+#: src/ui/sidebar.rs:239
 msgid "Normal View"
 msgstr ""
 
-#: src/ui/sidebar.rs:291
+#: src/ui/sidebar.rs:251
 msgid "Hand Gestures"
 msgstr ""
 
-#: src/ui/sidebar.rs:293
+#: src/ui/sidebar.rs:253
 msgid ""
 "The camera recognizes these gestures by itself. They are always on and "
 "cannot be turned off from Linux. Keep your face in the picture and do not "
 "cover it with your hand."
 msgstr ""
 
-#: src/ui/sidebar.rs:297
+#: src/ui/sidebar.rs:257
 msgid "Open palm"
 msgstr ""
 
-#: src/ui/sidebar.rs:297
+#: src/ui/sidebar.rs:257
 msgid ""
 "Turns AI tracking on or off. Hold your palm toward the camera next to your "
 "face until the light flashes green."
 msgstr ""
 
-#: src/ui/sidebar.rs:298
+#: src/ui/sidebar.rs:258
 msgid "L sign"
 msgstr ""
 
-#: src/ui/sidebar.rs:298
+#: src/ui/sidebar.rs:258
 msgid ""
 "Zoom. Hold the L until the light flashes blue, then move your hand up to "
 "zoom in or down to zoom out."
 msgstr ""
 
-#: src/ui/sidebar.rs:299
+#: src/ui/sidebar.rs:259
 msgid "Peace sign"
 msgstr ""
 
-#: src/ui/sidebar.rs:299
+#: src/ui/sidebar.rs:259
 msgid ""
 "Turns whiteboard mode on or off. Needs the recognition markers on the "
 "corners of the whiteboard."
 msgstr ""
 
-#: src/ui/sidebar.rs:313
+#: src/ui/sidebar.rs:273
 msgid "Ended up in another mode?"
 msgstr ""
 
-#: src/ui/sidebar.rs:314
+#: src/ui/sidebar.rs:274
 msgid ""
 "Use “Normal View” above, which appears when the camera is in DeskView or "
 "whiteboard mode."
 msgstr ""
 
-#: src/ui/sidebar.rs:334
+#: src/ui/sidebar.rs:294
 msgid "Could not change the framing: {}"
 msgstr ""
 
-#: src/ui/sidebar.rs:344
+#: src/ui/sidebar.rs:304
 msgid "Could not change who to follow: {}"
 msgstr ""
 
-#: src/ui/sidebar.rs:361 src/ui/sidebar.rs:376
+#: src/ui/sidebar.rs:321 src/ui/sidebar.rs:336
 msgid "Virtual Camera"
 msgstr ""
 
-#: src/ui/sidebar.rs:363
+#: src/ui/sidebar.rs:323
 msgid ""
 "Sends the picture from Link Studio to other programs, such as Teams, Zoom or "
 "the browser, as “Link Studio Camera”. The preview and the meeting can then "
 "run at the same time."
 msgstr ""
 
-#: src/ui/sidebar.rs:366
+#: src/ui/sidebar.rs:326
 msgid "Set up the virtual camera"
 msgstr ""
 
-#: src/ui/sidebar.rs:369
+#: src/ui/sidebar.rs:329
 msgid "Set Up…"
 msgstr ""
 
-#: src/ui/sidebar.rs:377
+#: src/ui/sidebar.rs:337
 msgid "Keeps running when the window is closed. Quit from the menu to stop it."
 msgstr ""
 
-#: src/ui/sidebar.rs:383
+#: src/ui/sidebar.rs:343
 msgid "Resolution"
 msgstr ""
 
-#: src/ui/sidebar.rs:389
+#: src/ui/sidebar.rs:349
 msgid "Remove the virtual camera setup"
 msgstr ""
 
-#: src/ui/sidebar.rs:390
+#: src/ui/sidebar.rs:350
 msgid "Needs the administrator password"
 msgstr ""
 
-#: src/ui/sidebar.rs:393
+#: src/ui/sidebar.rs:353
 msgid "Remove…"
 msgstr ""
 
-#: src/ui/sidebar.rs:451 src/ui/sidebar.rs:541
+#: src/ui/sidebar.rs:411 src/ui/sidebar.rs:501
 msgid "Restart the computer to finish the setup."
 msgstr ""
 
-#: src/ui/sidebar.rs:453
+#: src/ui/sidebar.rs:413
 msgid "Installs the v4l2loopback driver. Needs the administrator password."
 msgstr ""
 
-#: src/ui/sidebar.rs:467
+#: src/ui/sidebar.rs:427
 msgid "Removing the Virtual Camera"
 msgstr ""
 
-#: src/ui/sidebar.rs:467
+#: src/ui/sidebar.rs:427
 msgid "Setting Up the Virtual Camera"
 msgstr ""
 
-#: src/ui/sidebar.rs:470
+#: src/ui/sidebar.rs:430
 msgid ""
 "Enter the administrator password when asked. Downloading the driver can take "
 "a few minutes."
 msgstr ""
 
-#: src/ui/sidebar.rs:474
+#: src/ui/sidebar.rs:434
 msgid "Waiting for the administrator password…"
 msgstr ""
 
-#: src/ui/sidebar.rs:490 src/ui/update.rs:523
+#: src/ui/sidebar.rs:450 src/ui/update.rs:523
 msgid "Details"
 msgstr ""
 
-#: src/ui/sidebar.rs:532
+#: src/ui/sidebar.rs:492
 msgid "The virtual camera setup has been removed"
 msgstr ""
 
-#: src/ui/sidebar.rs:539
+#: src/ui/sidebar.rs:499
 msgid "The virtual camera is ready"
 msgstr ""
 
-#: src/ui/sidebar.rs:544
+#: src/ui/sidebar.rs:504
 msgid "Choose “Link Studio Camera” in Teams, Zoom or your browser."
 msgstr ""
 
-#: src/ui/sidebar.rs:562
+#: src/ui/sidebar.rs:522
 msgid "The setup did not finish"
 msgstr ""
 
-#: src/ui/sidebar.rs:563
+#: src/ui/sidebar.rs:523
 msgid "See the details below."
 msgstr ""
 
-#: src/ui/sidebar.rs:597
+#: src/ui/sidebar.rs:557
 msgid ""
 "A profile stores the image and tracking settings. Star a profile to apply it "
 "automatically every time the camera is connected."
 msgstr ""
 
-#: src/ui/sidebar.rs:600
+#: src/ui/sidebar.rs:560
 msgid "Save current settings as…"
 msgstr ""
 
-#: src/ui/sidebar.rs:632
+#: src/ui/sidebar.rs:592
 msgid "Applied automatically on connect"
 msgstr ""
 
-#: src/ui/sidebar.rs:632
+#: src/ui/sidebar.rs:592
 msgid "Click to apply"
 msgstr ""
 
-#: src/ui/sidebar.rs:637
+#: src/ui/sidebar.rs:597
 msgid "Apply automatically when the camera is connected"
 msgstr ""
 
-#: src/ui/sidebar.rs:643
+#: src/ui/sidebar.rs:599
 msgid "Delete profile"
 msgstr ""
 
-#: src/ui/sidebar.rs:649
+#: src/ui/sidebar.rs:600
 msgid "Replace with the current settings"
 msgstr ""
 
-#: src/ui/sidebar.rs:700
+#: src/ui/sidebar.rs:649
 msgid "Profile “{}” deleted"
 msgstr ""
 
-#: src/ui/sidebar.rs:734
+#: src/ui/sidebar.rs:691
 msgid "Profile “{}” saved"
 msgstr ""
 
-#: src/ui/sidebar.rs:776
+#: src/ui/sidebar.rs:741
 msgid "Model"
 msgstr ""
 
-#: src/ui/sidebar.rs:777
+#: src/ui/sidebar.rs:742
 msgid "Serial number"
 msgstr ""
 
-#: src/ui/sidebar.rs:778
+#: src/ui/sidebar.rs:743
 msgid "Firmware"
 msgstr ""
 
-#: src/ui/sidebar.rs:779
+#: src/ui/sidebar.rs:744
 msgid "Device"
 msgstr ""
 
-#: src/ui/sidebar.rs:780
+#: src/ui/sidebar.rs:745
 msgid "USB ID"
 msgstr ""
 
-#: src/ui/sidebar.rs:785
+#: src/ui/sidebar.rs:750
 msgid "Unknown"
 msgstr ""
 
-#: src/ui/sidebar.rs:794
+#: src/ui/sidebar.rs:759
 msgid "Preview"
 msgstr ""
 
-#: src/ui/sidebar.rs:796
+#: src/ui/sidebar.rs:761
 msgid ""
 "Only affects the preview and photos in Link Studio. Programs such as Teams "
 "or Zoom choose their own resolution."
 msgstr ""
 
-#: src/ui/sidebar.rs:801
+#: src/ui/sidebar.rs:766
 msgid "Quality"
 msgstr ""
 
-#: src/ui/sidebar.rs:802 src/ui/stream.rs:95
+#: src/ui/sidebar.rs:767 src/ui/stream.rs:95
 msgid "Higher quality uses more processing power"
 msgstr ""
 
-#: src/ui/sidebar.rs:807
+#: src/ui/sidebar.rs:772
 msgid "Start Automatically"
 msgstr ""
 
-#: src/ui/sidebar.rs:808
+#: src/ui/sidebar.rs:773
 msgid "Start the preview when the camera is connected"
 msgstr ""
 
-#: src/ui/sidebar.rs:833
+#: src/ui/sidebar.rs:798
 msgid "Gimbal"
 msgstr ""
 
-#: src/ui/sidebar.rs:835
+#: src/ui/sidebar.rs:800
 msgid "Center the Camera"
 msgstr ""
 
-#: src/ui/sidebar.rs:836
+#: src/ui/sidebar.rs:801
 msgid "Moves the gimbal back to its middle position"
 msgstr ""
 
-#: src/ui/sidebar.rs:838
+#: src/ui/sidebar.rs:803
 msgid "Center"
 msgstr ""
 

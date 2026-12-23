@@ -53,6 +53,24 @@ const FRAMINGS: [(u8, &str); 3] = [(1, n_("Head")), (2, n_("Upper body")), (3, n
 const PREVIEW_HEIGHTS: [(u32, &str); 3] = [(720, "720p"), (1080, "1080p"), (2160, n_("4K (2160p)"))];
 
 const CSS: &str = r#"
+@define-color link_dark #0D1016;
+@define-color link_dark_top #141821;
+@define-color link_dark_bottom #090B10;
+@define-color link_dark_sidebar #1A1E26;
+@define-color link_dark_glow #6080BE;
+@define-color link_dark_glow_low #465A82;
+@define-color link_dark_text #F5F5F7;
+@define-color link_dark_dim #B4B8C2;
+@define-color link_light #E8EBF0;
+@define-color link_light_top #F2F4F8;
+@define-color link_light_glow #7896CD;
+@define-color link_light_text #1D1D1F;
+@define-color link_light_dim #55585E;
+@define-color link_light_shadow #1E283C;
+@define-color link_live #8ff0a4;
+@define-color link_tracking #62a0ea;
+@define-color link_privacy #f8e45c;
+@define-color link_claude #d97757;
 .preview-video { background-color: black; border-radius: 16px; }
 .preview-status { background-color: alpha(currentColor, 0.05); border-radius: 16px; }
 .preview-stack { border-radius: 16px; box-shadow: 0 8px 24px alpha(black, 0.22); }
@@ -62,12 +80,12 @@ const CSS: &str = r#"
   font-weight: 700;
   font-size: 12px;
   color: white;
-  background-color: alpha(black, 0.6);
+  background-color: alpha(black, 0.75);
 }
-.chip-dot { min-width: 7px; min-height: 7px; border-radius: 999px; background-color: #8ff0a4; }
-.chip-dot.accent { background-color: #62a0ea; }
-.chip-dot.warning { background-color: #f8e45c; }
-.chip-dot.claude { background-color: #d97757; }
+.chip-dot { min-width: 7px; min-height: 7px; border-radius: 999px; background-color: @link_live; }
+.chip-dot.accent { background-color: @link_tracking; }
+.chip-dot.warning { background-color: @link_privacy; }
+.chip-dot.claude { background-color: @link_claude; }
 .stream-info { font-weight: 400; font-feature-settings: "tnum"; }
 .preview-tools { padding: 4px; border-radius: 999px; background-color: alpha(black, 0.66); }
 .preview-tools button { color: white; min-width: 36px; min-height: 36px; padding: 0; }
@@ -80,24 +98,27 @@ const CSS: &str = r#"
 }
 .ptz-pad button { min-width: 46px; min-height: 46px; padding: 0; }
 .ptz-pad .ptz-home { background-color: alpha(currentColor, 0.1); }
+.ptz-pad .ptz-home:hover { background-color: alpha(currentColor, 0.18); }
+.ptz-pad .ptz-home:active { background-color: alpha(currentColor, 0.28); }
 .big-number { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; font-feature-settings: "tnum"; }
-.control-card { padding: 14px 18px; }
+.control-card { padding: 12px 18px; }
 .position-tile { padding: 6px; border-radius: 12px; font-weight: 400; background-color: alpha(currentColor, 0.05); }
 .position-tile:hover { background-color: alpha(currentColor, 0.1); }
+.position-tile:active { background-color: alpha(currentColor, 0.2); }
 .position-map {
-  border-radius: 9px;
+  border-radius: 8px;
   background-color: alpha(currentColor, 0.05);
   box-shadow: inset 0 0 0 1px alpha(currentColor, 0.1);
 }
 .position-marker { border-radius: 3px; background-color: @accent_bg_color; }
 .status-hero {
-  padding: 13px 16px;
-  border-radius: 14px;
+  padding: 12px 18px;
+  border-radius: 16px;
   box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
   background-image: linear-gradient(110deg, alpha(@warning_color, 0.17), alpha(currentColor, 0.04));
 }
 .status-hero.control { background-image: linear-gradient(110deg, alpha(@success_color, 0.17), alpha(currentColor, 0.04)); }
-.status-hero.view { background-image: linear-gradient(110deg, alpha(#d97757, 0.24), alpha(currentColor, 0.04)); }
+.status-hero.view { background-image: linear-gradient(110deg, alpha(@link_claude, 0.24), alpha(currentColor, 0.04)); }
 .status-hero-icon { min-width: 36px; min-height: 36px; border-radius: 999px; background-color: alpha(currentColor, 0.1); }
 
 /* The main window: layered cards. Dialogs stay outside and keep the plain look. */
@@ -118,17 +139,17 @@ const CSS: &str = r#"
    blue glow at the top right, a see-through sidebar, clearer text. Not in high contrast, where the class
    link-glass is missing. Only alpha() and plain colors: var() and color-mix() need a newer GTK. */
 .link-main.link-glass {
-  color: #F5F5F7;
-  background-color: #0D1016;
-  background-image: radial-gradient(75% 65% at 88% -12%, alpha(#6080BE, 0.20), transparent 70%),
-                    radial-gradient(55% 45% at 0% 100%, alpha(#465A82, 0.12), transparent 70%),
-                    linear-gradient(165deg, #141821, #0D1016 55%, #090B10);
+  color: @link_dark_text;
+  background-color: @link_dark;
+  background-image: radial-gradient(75% 65% at 88% -12%, alpha(@link_dark_glow, 0.20), transparent 70%),
+                    radial-gradient(55% 45% at 0% 100%, alpha(@link_dark_glow_low, 0.12), transparent 70%),
+                    linear-gradient(165deg, @link_dark_top, @link_dark 55%, @link_dark_bottom);
 }
 .link-main.link-glass.link-light {
-  color: #1D1D1F;
-  background-color: #E8EBF0;
-  background-image: radial-gradient(75% 65% at 88% -12%, alpha(#7896CD, 0.22), transparent 70%),
-                    linear-gradient(165deg, #F2F4F8, #E8EBF0);
+  color: @link_light_text;
+  background-color: @link_light;
+  background-image: radial-gradient(75% 65% at 88% -12%, alpha(@link_light_glow, 0.22), transparent 70%),
+                    linear-gradient(165deg, @link_light_top, @link_light);
 }
 .link-glass > .content-pane { background: none; color: inherit; }
 .link-glass > .sidebar-pane, .link-glass > .sidebar-pane:backdrop {
@@ -138,11 +159,11 @@ const CSS: &str = r#"
   background-color: alpha(white, 0.62); box-shadow: inset 1px 0 alpha(black, 0.08);
 }
 /* Folded over the picture in a narrow window: the sidebar needs a solid background. */
-.link-glass.link-collapsed > .sidebar-pane, .link-glass.link-collapsed > .sidebar-pane:backdrop { background-color: #1A1E26; }
+.link-glass.link-collapsed > .sidebar-pane, .link-glass.link-collapsed > .sidebar-pane:backdrop { background-color: @link_dark_sidebar; }
 .link-glass.link-light.link-collapsed > .sidebar-pane,
-.link-glass.link-light.link-collapsed > .sidebar-pane:backdrop { background-color: #F2F4F8; }
-.link-glass .dim-label { opacity: 1; color: #B4B8C2; }
-.link-glass.link-light .dim-label { color: #55585E; }
+.link-glass.link-light.link-collapsed > .sidebar-pane:backdrop { background-color: @link_light_top; }
+.link-glass .dim-label { opacity: 1; color: @link_dark_dim; }
+.link-glass.link-light .dim-label { color: @link_light_dim; }
 .link-glass separator { background-color: alpha(white, 0.09); }
 .link-glass.link-light separator { background-color: alpha(black, 0.08); }
 .link-glass .control-card, .link-glass list.boxed-list {
@@ -151,12 +172,24 @@ const CSS: &str = r#"
 }
 .link-glass.link-light .control-card, .link-glass.link-light list.boxed-list {
   background-color: alpha(white, 0.66);
-  box-shadow: inset 0 1px alpha(white, 0.9), inset 0 0 0 1px alpha(white, 0.55), 0 10px 28px alpha(#1E283C, 0.10);
+  box-shadow: inset 0 1px alpha(white, 0.9), inset 0 0 0 1px alpha(white, 0.55), 0 10px 28px alpha(@link_light_shadow, 0.10);
 }
 .link-glass list.boxed-list > row { border-bottom-color: alpha(white, 0.09); }
 .link-glass.link-light list.boxed-list > row { border-bottom-color: alpha(black, 0.08); }
 .link-glass .preview-status { background-color: alpha(white, 0.04); }
 .link-glass.link-light .preview-status { background-color: alpha(white, 0.35); }
+/* Subtitles, slider values and scale marks: the same clearer grey as .dim-label. */
+.link-glass row .subtitle { opacity: 1; color: @link_dark_dim; }
+.link-glass.link-light row .subtitle { color: @link_light_dim; }
+.link-glass scale > value, .link-glass scale > marks, .link-glass scale > marks label { opacity: 1; color: @link_dark_dim; }
+.link-glass.link-light scale > value, .link-glass.link-light scale > marks, .link-glass.link-light scale > marks label { color: @link_light_dim; }
+
+/* High contrast (link-glass is missing): clear edges instead of faint light and shadow. */
+.link-main:not(.link-glass) .control-card, .link-main:not(.link-glass) list.boxed-list,
+.link-main:not(.link-glass) .ptz-pad, .link-main:not(.link-glass) .position-tile,
+.link-main:not(.link-glass) .position-map, .link-main:not(.link-glass) .status-hero {
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.5);
+}
 "#;
 
 fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
@@ -575,6 +608,8 @@ pub struct App {
     sidebar_before_fullscreen: Cell<bool>,
     /// Privacy mode was turned on by the screen lock, so unlocking ends it.
     lock_privacy: Cell<bool>,
+    /// The message with an Undo button on screen, if any.
+    undo_toast: RefCell<Option<adw::Toast>>,
 }
 
 /// A small status label for the preview, with a colored dot.
@@ -635,6 +670,34 @@ fn draw_thirds(_: &gtk::DrawingArea, cr: &gtk::cairo::Context, width: i32, heigh
         cr.line_to(x + w, y + h * part / 3.0);
     }
     let _ = cr.stroke();
+}
+
+/// A slider for a settings row and its button back to `default`. `name` is what a screen reader says.
+fn settings_slider(name: &str, (min, max, step): (f64, f64, f64), digits: i32, default: f64) -> (gtk::Scale, gtk::Button) {
+    let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, min, max, step);
+    scale.update_property(&[gtk::accessible::Property::Label(name)]);
+    scale.set_digits(digits);
+    scale.set_round_digits(digits);
+    scale.set_draw_value(true);
+    scale.set_value_pos(gtk::PositionType::Right);
+    // Same width on every row, so the sliders line up.
+    scale.set_width_request(200);
+    scale.set_valign(gtk::Align::Center);
+    if min < default && default < max {
+        scale.add_mark(default, gtk::PositionType::Bottom, None);
+    }
+    let reset = round_button("edit-undo-symbolic", tr("Reset to default"));
+    show_reset_when_changed(&scale, &reset, default);
+    let target = scale.clone();
+    reset.connect_clicked(move |_| target.set_value(default));
+    (scale, reset)
+}
+
+/// A round button without a frame, for rows and the preview.
+fn round_button(icon: &str, tooltip: &str) -> gtk::Button {
+    let button = icon_button(icon, tooltip);
+    button.set_css_classes(&["flat", "circular"]);
+    button
 }
 
 fn icon_button(icon: &str, tooltip: &str) -> gtk::Button {
@@ -748,16 +811,8 @@ impl App {
             .css_classes(["flat", "circular"])
             .active(config.preview_mirror)
             .build();
-        let snapshot_button = gtk::Button::builder()
-            .icon_name("camera-photo-symbolic")
-            .tooltip_text(tr("Take photo (Ctrl+S)"))
-            .css_classes(["flat", "circular"])
-            .build();
-        let fullscreen_button = gtk::Button::builder()
-            .icon_name("view-fullscreen-symbolic")
-            .tooltip_text(tr("Fullscreen (F11)"))
-            .css_classes(["flat", "circular"])
-            .build();
+        let snapshot_button = round_button("camera-photo-symbolic", tr("Take photo (Ctrl+S)"));
+        let fullscreen_button = round_button("view-fullscreen-symbolic", tr("Fullscreen (F11)"));
         tools.append(&grid_button);
         tools.append(&mirror_button);
         tools.append(&gtk::Separator::new(gtk::Orientation::Vertical));
@@ -816,6 +871,7 @@ impl App {
         pad.attach(&down, 1, 2, 1, 1);
 
         let zoom = gtk::Scale::with_range(gtk::Orientation::Horizontal, ZOOM_MIN, ZOOM_MAX, 1.0);
+        zoom.update_property(&[gtk::accessible::Property::Label(tr("Zoom"))]);
         zoom.set_hexpand(true);
         zoom.set_width_request(120);
         zoom.set_draw_value(false);
@@ -852,7 +908,7 @@ impl App {
 
         let gimbal_side = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
+            .spacing(12)
             .valign(gtk::Align::Center)
             .hexpand(true)
             .build();
@@ -866,7 +922,7 @@ impl App {
         gimbal_side.append(&zoom_row);
         gimbal_side.append(&position_label);
 
-        let gimbal_card = gtk::Box::builder().spacing(16).css_classes(["card", "control-card"]).build();
+        let gimbal_card = gtk::Box::builder().spacing(18).css_classes(["card", "control-card"]).build();
         gimbal_card.append(&pad);
         gimbal_card.append(&gimbal_side);
 
@@ -907,7 +963,7 @@ impl App {
             .build();
         let positions_card = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
+            .spacing(12)
             .hexpand(true)
             .css_classes(["card", "control-card"])
             .build();
@@ -1059,6 +1115,7 @@ impl App {
             frames_shown: Cell::new(0),
             sidebar_before_fullscreen: Cell::new(false),
             lock_privacy: Cell::new(false),
+            undo_toast: RefCell::new(None),
         });
         CURRENT.with(|current| *current.borrow_mut() = Rc::downgrade(&app));
         app.connect_signals();
@@ -1190,6 +1247,27 @@ impl App {
 
     fn toast(&self, message: &str) {
         self.toasts.add_toast(adw::Toast::new(message));
+    }
+
+    /// A message with an Undo button. Only the last change can be undone, so an earlier one goes.
+    fn toast_undo(self: &Rc<Self>, message: &str, undo: impl Fn(&Rc<App>) + 'static) {
+        let toast = adw::Toast::builder()
+            .title(message)
+            .use_markup(false)
+            .button_label(tr("Undo"))
+            // Shown at once, not after messages already waiting.
+            .priority(adw::ToastPriority::High)
+            .build();
+        let weak = Rc::downgrade(self);
+        toast.connect_button_clicked(move |_| {
+            if let Some(app) = weak.upgrade() {
+                undo(&app);
+            }
+        });
+        if let Some(earlier) = self.undo_toast.replace(Some(toast.clone())) {
+            earlier.dismiss();
+        }
+        self.toasts.add_toast(toast);
     }
 
     /// Shows `what` (a translatable "…: {}" message) when `result` failed.

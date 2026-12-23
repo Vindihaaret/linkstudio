@@ -245,7 +245,7 @@ Tools: `get_status`, `take_snapshot`, `set_image_settings`, `reset_image_setting
 | Ctrl + arrow keys | Move the camera |
 | Ctrl + plus / minus | Zoom in / out |
 | Ctrl + Home | Center the camera |
-| Ctrl + 1–9 | Go to a saved position (right-click a position to rename, replace, move or delete it) |
+| Ctrl + 1–9 | Go to a saved position (right-click a position to rename, replace, move or delete it; replacing and deleting can be undone) |
 | Ctrl + T | AI tracking on/off |
 | Ctrl + P | Preview on/off |
 | Ctrl + S | Take a photo |
